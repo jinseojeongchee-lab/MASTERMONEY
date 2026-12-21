@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MASTERMONEY</title>
+  <meta name="theme-color" content="#0b1628" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MASTERMONEY" />
+  <link rel="icon" type="image/png" href="1797858803404.png" />
+  <link rel="apple-touch-icon" href="1797858803404.png" />
+  <link id="pwaManifest" rel="manifest" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: #f4f6f9; color: #111827; padding: 16px; max-width: 480px; margin: 0 auto; }
@@ -71,7 +79,7 @@
     .item .amt.in { color: #059669; }
     .item .amt.out { color: #dc2626; }
 
-    /* Modal Popup Tạo / Sửa giao dịch */
+    /* Modal Popup Tao / Sua giao dich */
     .overlay {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
       display: none; align-items: flex-end; justify-content: center; z-index: 1300;
@@ -182,7 +190,7 @@
     .drawer-btn.secondary { background: #e2e8f0; color: #0f172a; }
     .drawer-io { display: flex; flex-direction: column; gap: 8px; }
 
-    /* Bill dọc full màn hình không bo góc */
+    /* Bill doc full man hinh khong bo goc */
     .bill-backdrop {
       position: fixed; inset: 0; width: 100vw; height: 100vh;
       background: #fff; display: none; z-index: 1200;
@@ -243,7 +251,7 @@
     <div id="list"></div>
   </div>
 
-  <!-- Popup Tạo / Sửa giao dịch -->
+  <!-- Popup Tao / Sua giao dich -->
   <div class="overlay" id="txOverlay" onclick="if(event.target===this) closeModal()">
     <div class="modal">
       <div class="modal-header">
@@ -259,7 +267,7 @@
         <div class="fx-preview" id="fxPreview"></div>
       </div>
 
-      <!-- Bảng đổi tỷ giá 42 đồng tiền -->
+      <!-- Bang doi ty gia 42 dong tien -->
       <div class="fx-panel">
         <div class="fx-panel-top">
           <div class="fx-panel-title">Bảng tỷ giá 42 ngoại tệ (1 đơn vị = VND)</div>
@@ -335,7 +343,7 @@
     </div>
   </div>
 
-  <!-- Drawer 3 gạch: Profile cố định + Xuất / Nhập dữ liệu -->
+  <!-- Drawer 3 gach: Profile co dinh + Xuat / Nhap du lieu -->
   <div id="drawerBackdrop" class="drawer-backdrop" onclick="if(event.target===this)toggleDrawer(false)">
     <div class="drawer">
       <div class="drawer-top">
@@ -359,7 +367,7 @@
     </div>
   </div>
 
-  <!-- Bill dọc full màn hình không bo góc -->
+  <!-- Bill doc full man hinh khong bo goc -->
   <div id="billBackdrop" class="bill-backdrop">
     <div class="bill-card">
       <div>
@@ -381,11 +389,32 @@
   </div>
 
   <script>
+    const LOGO_FILE = '1797858803404.png';
     const FIXED_PROFILE = { name: 'TRAN HA LINH', handle: 'tranlinh.2812' };
     const STORAGE_KEY = 'mastermoney_v2';
     const AVATAR_KEY = 'mastermoney_fixed_avatar_v1';
 
-    // Bảng 42 đồng tiền phổ biến (tỷ giá tham khảo sang VND)
+    (function initManifest() {
+      const link = document.getElementById('pwaManifest');
+      if (!link) return;
+      const base = new URL('.', window.location.href).href;
+      const manifest = {
+        name: 'MASTERMONEY',
+        short_name: 'MASTERMONEY',
+        start_url: base,
+        scope: base,
+        display: 'standalone',
+        background_color: '#0b1628',
+        theme_color: '#0b1628',
+        icons: [
+          { src: LOGO_FILE, sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: LOGO_FILE, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+        ]
+      };
+      link.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
+    })();
+
+    // Bang 42 dong tien pho bien (ty gia tham khao sang VND)
     const CURRENCIES_42 = [
       { country: 'Việt Nam', name: 'Đồng Việt Nam', code: 'VND', symbol: '₫', rate: 1 },
       { country: 'Trung Quốc', name: 'Nhân dân tệ', code: 'CNY', symbol: '¥', rate: 4000 },
@@ -651,306 +680,4 @@
 
       const rawAmt = existingTx ? Number(existingTx.rawAmount || existingTx.amountVND || 0) : 0;
       document.getElementById('amountInput').value = rawAmt ? fmtNum(rawAmt) : '';
-      document.getElementById('suggestions').innerHTML = '';
-      document.getElementById('txCustomTime').value = existingTx?.time
-        ? parseVNDateTimeToInput(existingTx.time)
-        : toDateTimeLocalValue();
-
-      const srcName = document.getElementById('srcName');
-      const srcBank = document.getElementById('srcBank');
-      const srcAcc = document.getElementById('srcAcc');
-      const srcAccLabel = document.getElementById('srcAccLabel');
-      const txMemo = document.getElementById('txMemo');
-
-      const dstName = document.getElementById('dstName');
-      const dstBank = document.getElementById('dstBank');
-      const dstAcc = document.getElementById('dstAcc');
-      const dstAccLabel = document.getElementById('dstAccLabel');
-
-      if (isOut) {
-        srcName.value = existingTx?.srcName ?? FIXED_PROFILE.name; srcName.readOnly = true;
-        srcBank.value = existingTx?.srcBank ?? bank.label; srcBank.readOnly = true;
-        srcAccLabel.textContent = bank.accLabel;
-        srcAcc.value = existingTx?.srcAcc ?? bank.account; srcAcc.readOnly = true;
-
-        dstName.value = existingTx?.dstName ?? ''; dstName.readOnly = false;
-        dstBank.value = existingTx?.dstBank ?? ''; dstBank.readOnly = false;
-        dstAccLabel.textContent = 'Số tài khoản';
-        dstAcc.value = existingTx?.dstAcc ?? ''; dstAcc.readOnly = false;
-      } else {
-        srcName.value = existingTx?.srcName ?? ''; srcName.readOnly = false;
-        srcBank.value = existingTx?.srcBank ?? ''; srcBank.readOnly = false;
-        srcAccLabel.textContent = 'Số tài khoản';
-        srcAcc.value = existingTx?.srcAcc ?? ''; srcAcc.readOnly = false;
-
-        dstName.value = existingTx?.dstName ?? FIXED_PROFILE.name; dstName.readOnly = true;
-        dstBank.value = existingTx?.dstBank ?? bank.label; dstBank.readOnly = true;
-        dstAccLabel.textContent = bank.accLabel;
-        dstAcc.value = existingTx?.dstAcc ?? bank.account; dstAcc.readOnly = true;
-      }
-
-      txMemo.value = existingTx?.memo || '';
-      if (fxTableVisible) renderFxTable();
-      updateFxPreview();
-      document.getElementById('txOverlay').classList.add('show');
-    }
-
-    function closeModal() {
-      editingTxRef = null;
-      document.getElementById('txOverlay').classList.remove('show');
-    }
-
-    function getRawAmount() {
-      const digits = document.getElementById('amountInput').value.replace(/\D/g, '');
-      return digits ? parseInt(digits, 10) : 0;
-    }
-
-    function onAmountInput() {
-      const digits = document.getElementById('amountInput').value.replace(/\D/g, '');
-      if (!digits) {
-        document.getElementById('amountInput').value = '';
-        document.getElementById('suggestions').innerHTML = '';
-        document.getElementById('fxPreview').textContent = '';
-        return;
-      }
-      const num = parseInt(digits, 10);
-      document.getElementById('amountInput').value = num.toLocaleString('vi-VN');
-
-      const base = parseInt(digits.slice(0, 3), 10);
-      const suggs = [1000, 10000, 100000, 1000000, 10000000]
-        .map(m => base * m)
-        .filter(v => v >= 1000 && v <= 1000000000);
-
-      document.getElementById('suggestions').innerHTML = suggs.map(v => `
-        <button type="button" class="sugg-btn" onclick="pickAmount(${v})">${v.toLocaleString('vi-VN')}</button>
-      `).join('');
-
-      updateFxPreview();
-    }
-
-    function pickAmount(val) {
-      document.getElementById('amountInput').value = val.toLocaleString('vi-VN');
-      updateFxPreview();
-    }
-
-    function onCurrencyChange() {
-      document.getElementById('currencySelect').dataset.userPicked = '1';
-      renderFxTable();
-      updateFxPreview();
-    }
-
-    function updateFxPreview() {
-      const raw = getRawAmount();
-      const cur = getCur(document.getElementById('currencySelect').value);
-      const fxEl = document.getElementById('fxPreview');
-      if (cur.code === 'VND') {
-        fxEl.textContent = raw ? `1 VND = 1đ • Tổng: ${fmtVND(raw)}` : '1 VND = 1đ';
-        return;
-      }
-      const converted = Math.round(raw * cur.rate);
-      fxEl.textContent = raw
-        ? `Quy đổi ≈ ${fmtVND(converted)} (1 ${cur.code} ${cur.symbol} = ${fmtVND(cur.rate)} • ${cur.name})`
-        : `1 ${cur.code} ${cur.symbol} = ${fmtVND(cur.rate)} • ${cur.country} (${cur.name})`;
-    }
-
-    function recalcWallet(walletId) {
-      const wallet = store.wallets[walletId] || { in: 0, out: 0 };
-      let sumIn = 0, sumOut = 0;
-      BANKS.filter(b => b.walletId === walletId).forEach(b => {
-        (store.txByBank[b.id] || []).forEach(tx => {
-          if (tx.type === 'in') sumIn += Number(tx.amountVND || 0);
-          else sumOut += Number(tx.amountVND || 0);
-        });
-      });
-      wallet.in = sumIn;
-      wallet.out = sumOut;
-      store.wallets[walletId] = wallet;
-    }
-
-    function submitTx() {
-      const rawAmount = getRawAmount();
-      if (!rawAmount || rawAmount <= 0) {
-        alert('Vui lòng nhập số tiền hợp lệ!');
-        return;
-      }
-      const currency = document.getElementById('currencySelect').value;
-      const curObj = getCur(currency);
-      const amountVND = Math.round(rawAmount * curObj.rate);
-
-      const targetBankId = editingTxRef?.bankId || activeBankId;
-      const bank = getBank(targetBankId);
-
-      const srcName = document.getElementById('srcName').value.trim() || 'Không rõ';
-      const srcBank = document.getElementById('srcBank').value.trim() || bank.label;
-      const srcAcc = document.getElementById('srcAcc').value.trim() || '';
-      const memo = document.getElementById('txMemo').value.trim();
-
-      const dstName = document.getElementById('dstName').value.trim() || 'Không rõ';
-      const dstBank = document.getElementById('dstBank').value.trim() || bank.label;
-      const dstAcc = document.getElementById('dstAcc').value.trim() || '';
-
-      const customTimeVal = document.getElementById('txCustomTime').value;
-      const timeText = customTimeVal ? new Date(customTimeVal).toLocaleString('vi-VN') : new Date().toLocaleString('vi-VN');
-
-      const prevTx = editingTxRef ? store.txByBank[targetBankId]?.[editingTxRef.index] : null;
-      const txItem = {
-        id: prevTx?.id || ('MM' + Date.now().toString().slice(-8)),
-        type: currentModalType,
-        bankLabel: bank.label,
-        rawAmount,
-        currency,
-        amountVND,
-        srcName, srcBank, srcAcc,
-        dstName, dstBank, dstAcc,
-        memo,
-        title: currentModalType === 'out' ? `Chuyển tới ${dstName}` : `Nhận từ ${srcName}`,
-        detail: currentModalType === 'out'
-          ? `Từ: ${srcAcc} → Đến: ${dstAcc || '—'}`
-          : `Từ: ${srcAcc || '—'} → Đến: ${dstAcc}`,
-        time: timeText
-      };
-
-      store.txByBank[bank.id] = store.txByBank[bank.id] || [];
-      if (editingTxRef && store.txByBank[targetBankId]?.[editingTxRef.index]) {
-        store.txByBank[targetBankId][editingTxRef.index] = txItem;
-      } else {
-        store.txByBank[bank.id].unshift(txItem);
-      }
-
-      recalcWallet(bank.walletId);
-      saveStore();
-      closeModal();
-      render();
-      if (activeBillRef && activeBillRef.bankId === bank.id) {
-        const idx = editingTxRef ? editingTxRef.index : 0;
-        openBillModal(store.txByBank[bank.id][idx], bank, { bankId: bank.id, index: idx });
-      }
-    }
-
-    /* Bill dọc full màn hình */
-    function openBillByIndex(idx) {
-      const bank = getBank(activeBankId);
-      const tx = (store.txByBank[bank.id] || [])[idx];
-      if (!tx) return;
-      openBillModal(tx, bank, { bankId: bank.id, index: idx });
-    }
-
-    function openBillModal(tx, bank, meta = {}) {
-      activeBillRef = { bankId: meta.bankId || bank.id || activeBankId, index: meta.index ?? 0, tx };
-      const code = tx.id || 'MM00000000';
-      const sign = tx.type === 'out' ? '-' : '+';
-      const amtText = `${sign}${fmtVND(tx.amountVND || 0)}`;
-      const bankName = tx.bankLabel || bank.label || bank.id;
-      const cleanTitle = String(tx.title || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
-      const curObj = getCur(tx.currency || 'VND');
-
-      document.getElementById('billBank').textContent = `MASTERMONEY • ${bankName}`;
-      document.getElementById('billAmt').textContent = amtText;
-      document.getElementById('billAmt').style.color = tx.type === 'out' ? '#dc2626' : '#16a34a';
-      document.getElementById('billTitle').textContent = cleanTitle || (tx.type === 'out' ? 'Chuyển tiền' : 'Nhận tiền');
-
-      const rows = [
-        ['Mã bill', code],
-        ['Ngân hàng', bankName],
-        ['Loại GD', tx.type === 'out' ? 'Chuyển tiền' : 'Nhận tiền'],
-        ['Chi tiết', tx.detail || '-'],
-        ['Nội dung CK', tx.memo || '-'],
-        ['Nguyên tệ', `${fmtNum(tx.rawAmount ?? tx.amountVND ?? 0)} ${curObj.code} (${curObj.symbol}) • 1 = ${fmtVND(curObj.rate)}`],
-        ['Thời gian', tx.time || new Date().toLocaleString('vi-VN')]
-      ];
-      document.getElementById('billRows').innerHTML = rows.map(([k, v]) => `<div class="bill-row"><span>${k}</span><span>${v}</span></div>`).join('');
-      lastBillText = `MASTERMONEY (${bankName})\n${cleanTitle}: ${amtText}\n` + rows.map(([k, v]) => `${k}: ${v}`).join('\n');
-      document.getElementById('billBackdrop').classList.add('open');
-    }
-
-    function closeBillModal() {
-      document.getElementById('billBackdrop').classList.remove('open');
-      activeBillRef = null;
-    }
-
-    function copyBillText() {
-      navigator.clipboard?.writeText(lastBillText)
-        .then(() => alert('Đã copy bill.'))
-        .catch(() => alert('Không copy tự động được.'));
-    }
-
-    function editCurrentBill() {
-      if (!activeBillRef) return;
-      const { bankId, index } = activeBillRef;
-      const tx = store.txByBank[bankId]?.[index];
-      if (!tx) return;
-      openModal(tx.type, tx, { bankId, index });
-    }
-
-    function deleteCurrentBill() {
-      if (!activeBillRef) return;
-      if (!confirm('Xóa giao dịch này?')) return;
-      const { bankId, index } = activeBillRef;
-      const list = store.txByBank[bankId];
-      if (!list || !list[index]) return;
-      list.splice(index, 1);
-
-      const bank = getBank(bankId);
-      recalcWallet(bank.walletId);
-      saveStore();
-      closeBillModal();
-      render();
-    }
-
-    /* Drawer & JSON */
-    function toggleDrawer(open) {
-      document.getElementById('drawerBackdrop').classList.toggle('open', open);
-      renderAvatar();
-    }
-
-    function exportAccountJson() {
-      const payload = {
-        app: 'MASTERMONEY',
-        exportedAt: new Date().toISOString(),
-        profile: FIXED_PROFILE,
-        avatar: localStorage.getItem(AVATAR_KEY) || '',
-        currenciesCount: CURRENCIES_42.length,
-        store
-      };
-      const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'mastermoney_tranlinh_2812.json';
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    async function importAccountJson(e) {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      try {
-        const data = JSON.parse(await f.text());
-        if (!data?.store) return alert('File JSON không hợp lệ.');
-        const def = makeDefaultStore();
-        store = {
-          wallets: { ...def.wallets, ...(data.store.wallets || {}) },
-          txByBank: { ...def.txByBank, ...(data.store.txByBank || {}) }
-        };
-        BANKS.forEach(b => recalcWallet(b.walletId));
-        saveStore();
-        if (typeof data.avatar === 'string') {
-          if (data.avatar) localStorage.setItem(AVATAR_KEY, data.avatar);
-          else localStorage.removeItem(AVATAR_KEY);
-        }
-        renderAvatar();
-        render();
-        alert('Đã nhập dữ liệu.');
-      } catch {
-        alert('Không đọc được file JSON.');
-      } finally {
-        e.target.value = '';
-      }
-    }
-
-    populateCurrencySelect();
-    renderFxTable();
-    renderAvatar();
-    render();
-  </script>
-</body>
-</html>
+      document.getElementById('suggestions').innerHTML =
