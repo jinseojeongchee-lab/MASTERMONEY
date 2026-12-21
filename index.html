@@ -107,6 +107,19 @@
 .drawer button { width: 100%; padding: 9px; margin-top: 6px; border: 0; border-radius: 8px; background: #0b1628; color: #fff; font-weight: 700; cursor: pointer; }
 .drawer button.secondary { background: #e2e8f0; color: #0f172a; }
 .auth-box { padding: 10px; border-radius: 8px; background: #f1f5f9; font-size: 13px; line-height: 1.45; }
+.tx-item { cursor: pointer; }
+.bill-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1200; }
+.bill-backdrop.open { display: flex; }
+.bill-card { width: 100%; max-width: 390px; background: #fff; color: #0f172a; border-radius: 18px; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,.28); }
+.bill-head { text-align: center; border-bottom: 1px dashed #cbd5e1; padding-bottom: 12px; margin-bottom: 12px; }
+.bill-amt { font-size: 26px; font-weight: 800; margin: 6px 0; }
+.bill-row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 6px 0; border-bottom: 1px solid #f1f5f9; }
+.bill-row span:first-child { color: #64748b; }
+.bill-row span:last-child { font-weight: 600; text-align: right; }
+.bill-actions { display: flex; gap: 8px; margin-top: 14px; }
+.bill-actions button { flex: 1; padding: 10px; border: 0; border-radius: 10px; font-weight: 700; cursor: pointer; }
+.bill-copy { background: #0b1628; color: #fff; }
+.bill-close { background: #e2e8f0; color: #0f172a; }
 
   </style>
 </head>
@@ -525,6 +538,77 @@ async function importAccountJson(e) {
   if (currentUser) { const s = localStorage.getItem(activeStorageKey()); if (s) { store = JSON.parse(s); if (typeof render === 'function') render(); } }
   renderAuthStatus();
 })();
+let lastBillText = '';
+function toInputDateTimeLocal(d = new Date()) {
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function ensureTxTimeInput() {
+  const modal = document.querySelector('.modal-card, .modal, [id*="modal" i]');
+  if (!modal || document.getElementById('txCustomTime')) return;
+  const wrap = document.createElement('div');
+  wrap.style.margin = '8px 0';
+  wrap.innerHTML = '<label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px;">Ngày giờ giao dịch</label><input id="txCustomTime" type="datetime-local" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;">';
+  const submitBtn = modal.querySelector('button[type="submit"], .btn-submit, button:last-of-type');
+  if (submitBtn && submitBtn.parentNode) submitBtn.parentNode.insertBefore(wrap, submitBtn);
+  else modal.appendChild(wrap);
+}
+function openBillModal(tx, bank) {
+  const code = tx.id || ('MM' + String(Math.abs((tx.time || '').split('').reduce((a,c)=>((a<<5)-a)+c.charCodeAt(0),0))).padStart(8,'0'));
+  const sign = tx.type === 'out' ? '-' : '+';
+  const amtText = `${sign}${Number(tx.amountVND || 0).toLocaleString('vi-VN')}đ`;
+  document.getElementById('billBank').textContent = `MASTERMONEY • ${bank?.name || 'MB'}`;
+  document.getElementById('billAmt').textContent = amtText;
+  document.getElementById('billAmt').style.color = tx.type === 'out' ? '#dc2626' : '#16a34a';
+  document.getElementById('billTitle').textContent = tx.title || (tx.type === 'out' ? 'Chuyển tiền' : 'Nhận tiền');
+  const rows = [
+    ['Mã bill', code],
+    ['Loại GD', tx.type === 'out' ? 'Chuyển tiền' : 'Nhận tiền'],
+    ['Chi tiết', tx.detail || '-'],
+    ['Nguyên tệ', tx.rawAmount ? `${tx.rawAmount} ${tx.currency || 'VND'}` : amtText],
+    ['Thời gian', tx.time || new Date().toLocaleString('vi-VN')]
+  ];
+  document.getElementById('billRows').innerHTML = rows.map(([k,v]) => `<div class="bill-row"><span>${k}</span><span>${v}</span></div>`).join('');
+  lastBillText = `MASTERMONEY (${bank?.name || 'MB'})\n${tx.title || ''}: ${amtText}\n` + rows.map(([k,v]) => `${k}: ${v}`).join('\n');
+  document.getElementById('billBackdrop').classList.add('open');
+}
+function closeBillModal() { document.getElementById('billBackdrop')?.classList.remove('open'); }
+function copyBillText() { navigator.clipboard?.writeText(lastBillText).then(() => alert('Đã copy bill.')).catch(() => alert('Không copy tự động được.')); }
+(function hookBillAndTime() {
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (btn && /nhận tiền|chuyển tiền/i.test(btn.textContent || '')) {
+      setTimeout(() => { ensureTxTimeInput(); const inp = document.getElementById('txCustomTime'); if (inp && !inp.value) inp.value = toInputDateTimeLocal(); }, 50);
+    }
+    const item = e.target.closest('.tx-item, .history-item, [data-tx-index]');
+    if (item && typeof store !== 'undefined') {
+      const bankId = (typeof activeBankId !== 'undefined' && activeBankId) || Object.keys(store.txByBank || {})[0];
+      const list = store.txByBank?.[bankId] || [];
+      const idx = Number(item.dataset.txIndex ?? [...item.parentElement.children].indexOf(item));
+      const tx = list[idx];
+      if (tx) { const bank = (typeof BANKS !== 'undefined' ? BANKS.find(b => b.id === bankId) : null) || { name: bankId }; openBillModal(tx, bank); }
+    }
+  });
+  const origPush = Array.prototype.unshift;
+  const origRender = window.render;
+  if (typeof origRender === 'function') {
+    window.render = function(...args) {
+      const r = origRender.apply(this, args);
+      const inp = document.getElementById('txCustomTime');
+      if (inp && inp.value && typeof store !== 'undefined') {
+        const bankId = (typeof activeBankId !== 'undefined' && activeBankId) || Object.keys(store.txByBank || {})[0];
+        const firstTx = store.txByBank?.[bankId]?.[0];
+        if (firstTx && !firstTx._customTimeApplied) {
+          firstTx.time = new Date(inp.value).toLocaleString('vi-VN');
+          firstTx._customTimeApplied = true;
+          if (typeof saveStore === 'function') saveStore();
+        }
+      }
+      document.querySelectorAll('#txList > div, .tx-list > div, .history-list > div').forEach((el, i) => { el.classList.add('tx-item'); el.dataset.txIndex = i; });
+      return r;
+    };
+  }
+})();
 
   </script>
   <button id="btnMenu" class="menu-btn" type="button" onclick="toggleDrawer(true)">☰</button>
@@ -542,6 +626,20 @@ async function importAccountJson(e) {
     <hr><h4>Sao lưu / Chuyển máy (JSON)</h4>
     <button type="button" onclick="exportAccountJson()">Xuất JSON (kèm acc &amp; trạng thái)</button>
     <input id="importJsonFile" type="file" accept="application/json,.json" onchange="importAccountJson(event)">
+  </div>
+</div>
+<div id="billBackdrop" class="bill-backdrop" onclick="if(event.target===this)closeBillModal()">
+  <div class="bill-card">
+    <div class="bill-head">
+      <div id="billBank" style="font-size:12px;font-weight:700;color:#475569;">MASTERMONEY</div>
+      <div id="billAmt" class="bill-amt">0đ</div>
+      <div id="billTitle" style="font-size:13px;color:#334155;">Biên lai giao dịch</div>
+    </div>
+    <div id="billRows"></div>
+    <div class="bill-actions">
+      <button type="button" class="bill-copy" onclick="copyBillText()">Copy bill</button>
+      <button type="button" class="bill-close" onclick="closeBillModal()">Đóng</button>
+    </div>
   </div>
 </div>
 
