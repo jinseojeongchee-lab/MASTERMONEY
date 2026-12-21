@@ -12,14 +12,6 @@
   <link rel="icon" type="image/png" href="1797858803404.png" />
   <link rel="shortcut icon" type="image/png" href="1797858803404.png" />
   <link rel="apple-touch-icon" href="1797858803404.png" />
-  <link rel="manifest" href="manifest.json" />
-  <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
-    }
-  </script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: #f4f6f9; color: #111827; padding: 16px; max-width: 480px; margin: 0 auto; }
@@ -120,8 +112,9 @@
     }
     .fx-panel-top {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 0;
     }
+    .fx-panel.open .fx-panel-top { margin-bottom: 8px; }
     .fx-panel-title { font-size: 12px; font-weight: 800; color: #0b1628; }
     .fx-toggle-btn {
       border: 1px solid #cbd5e1; background: #fff; color: #0b1628;
@@ -275,13 +268,15 @@
         <div class="fx-preview" id="fxPreview"></div>
       </div>
 
+      <div class="suggestions" id="suggestions"></div>
+
       <!-- Bảng đổi tỷ giá 42 đồng tiền -->
-      <div class="fx-panel">
+      <div class="fx-panel" id="fxPanel">
         <div class="fx-panel-top">
           <div class="fx-panel-title">Bảng tỷ giá 42 ngoại tệ (1 đơn vị = VND)</div>
           <button type="button" class="fx-toggle-btn" id="btnToggleFxTable" onclick="toggleFxTable()">Ẩn/Hiện bảng</button>
         </div>
-        <div id="fxTableBodyWrap">
+        <div id="fxTableBodyWrap" style="display:none;">
           <input type="text" id="fxSearchInput" class="fx-search" placeholder="Tìm mã (USD, JPY, CNY...), tên tiền hoặc quốc gia..." oninput="renderFxTable()" />
           <div class="fx-table-wrap">
             <table class="fx-table">
@@ -301,8 +296,6 @@
           </div>
         </div>
       </div>
-
-      <div class="suggestions" id="suggestions"></div>
 
       <div class="section-box">
         <div class="section-title">1. Tài khoản nguồn</div>
@@ -493,12 +486,17 @@
     let editingTxRef = null;
     let activeBillRef = null;
     let lastBillText = '';
-    let fxTableVisible = true;
+    let fxTableVisible = false;
 
     const getBank = id => BANKS.find(b => b.id === id) || BANKS[0];
     const getCur = code => CURRENCY_MAP[code] || CURRENCY_MAP.VND;
     const fmtNum = n => Math.round(Number(n) || 0).toLocaleString('vi-VN');
     const fmtVND = n => fmtNum(n) + 'đ';
+    const fmtByCur = (amountVND, curObj) => {
+      if (!curObj || curObj.code === 'VND') return fmtVND(amountVND);
+      const val = Math.round((Number(amountVND) || 0) / (curObj.rate || 1));
+      return `${fmtNum(val)} ${curObj.symbol}`;
+    };
 
     function populateCurrencySelect() {
       const sel = document.getElementById('currencySelect');
@@ -507,10 +505,15 @@
       ).join('');
     }
 
+    function applyFxTableState() {
+      document.getElementById('fxTableBodyWrap').style.display = fxTableVisible ? 'block' : 'none';
+      document.getElementById('fxPanel').classList.toggle('open', fxTableVisible);
+      if (fxTableVisible) renderFxTable();
+    }
+
     function toggleFxTable() {
       fxTableVisible = !fxTableVisible;
-      document.getElementById('fxTableBodyWrap').style.display = fxTableVisible ? 'block' : 'none';
-      if (fxTableVisible) renderFxTable();
+      applyFxTableState();
     }
 
     function renderFxTable() {
@@ -608,15 +611,16 @@
       renderTabs();
       const bank = getBank(activeBankId);
       const wallet = store.wallets[bank.walletId] || { in: 0, out: 0 };
-      const cur = DEFAULT_CURRENCY_BY_BANK[bank.id] || 'VND';
+      const curCode = DEFAULT_CURRENCY_BY_BANK[bank.id] || 'VND';
+      const curObj = getCur(curCode);
 
       document.getElementById('greetSub').textContent = `Xin chào, ${FIXED_PROFILE.name}!`;
       document.getElementById('cardLabel').textContent =
         bank.walletId === 'MB_VISA' ? 'Tổng số dư (MB & VISA)' : `Tổng số dư (${bank.label})`;
-      document.getElementById('acctBadge').textContent = `${bank.label} • ${cur}`;
-      document.getElementById('balance').textContent = fmtVND((wallet.in || 0) - (wallet.out || 0));
-      document.getElementById('totalIn').textContent = fmtVND(wallet.in || 0);
-      document.getElementById('totalOut').textContent = fmtVND(wallet.out || 0);
+      document.getElementById('acctBadge').textContent = `${bank.label} • ${curCode}`;
+      document.getElementById('balance').textContent = fmtByCur((wallet.in || 0) - (wallet.out || 0), curObj);
+      document.getElementById('totalIn').textContent = fmtByCur(wallet.in || 0, curObj);
+      document.getElementById('totalOut').textContent = fmtByCur(wallet.out || 0, curObj);
       document.getElementById('historyBankLabel').textContent = bank.label;
 
       const list = document.getElementById('list');
@@ -629,7 +633,7 @@
       list.innerHTML = txs.map((t, idx) => {
         const bankLabel = t.bankLabel || bank.label;
         const cleanTitle = String(t.title || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
-        const curObj = getCur(t.currency || 'VND');
+        const txCur = getCur(t.currency || 'VND');
         return `
           <div class="item tx-item" data-tx-index="${idx}" onclick="openBillByIndex(${idx})">
             <div>
@@ -641,7 +645,7 @@
             </div>
             <div class="amt ${t.type}">
               ${t.type === 'in' ? '+' : '-'}${fmtVND(t.amountVND)}
-              ${t.currency && t.currency !== 'VND' ? `<div style="font-size:11px;color:#6b7280;text-align:right;">(${fmtNum(t.rawAmount)} ${curObj.code} ${curObj.symbol})</div>` : ''}
+              ${t.currency && t.currency !== 'VND' ? `<div style="font-size:11px;color:#6b7280;text-align:right;">(${fmtNum(t.rawAmount)} ${txCur.code} ${txCur.symbol})</div>` : ''}
             </div>
           </div>
         `;
@@ -706,7 +710,8 @@
       }
 
       txMemo.value = existingTx?.memo || '';
-      if (fxTableVisible) renderFxTable();
+      fxTableVisible = false;
+      applyFxTableState();
       updateFxPreview();
       document.getElementById('txOverlay').classList.add('show');
     }
@@ -964,7 +969,7 @@
     }
 
     populateCurrencySelect();
-    renderFxTable();
+    applyFxTableState();
     renderAvatar();
     render();
   </script>
