@@ -609,6 +609,165 @@ function copyBillText() { navigator.clipboard?.writeText(lastBillText).then(() =
     };
   }
 })();
+(function enhanceCurrencyAndCrud() {
+  const CURRENCY_BY_BANK = {
+    mb: 'VND',
+    visa: 'VND',
+    smbc: 'JPY',
+    alipay: 'CNY',
+    paypal: 'USD',
+    sber: 'RUB',
+    sberbank: 'RUB'
+  };
+  let activeBillRef = null;
+
+  function detectCurrency(bankId, bankName) {
+    const k = String(bankId || bankName || '').toLowerCase().replace(/[^a-z]/g, '');
+    for (const [key, cur] of Object.entries(CURRENCY_BY_BANK)) {
+      if (k.includes(key)) return cur;
+    }
+    return 'VND';
+  }
+
+  function applyDefaultCurrency() {
+    const bankId = (typeof activeBankId !== 'undefined' && activeBankId) || '';
+    const cur = detectCurrency(bankId, bankId);
+    const sel = document.querySelector('select[id*="cur" i], select[name*="cur" i], #currencySelect, #currency');
+    if (sel && [...sel.options].some(o => o.value === cur || o.textContent.includes(cur))) {
+      const target = [...sel.options].find(o => o.value === cur || o.textContent.includes(cur));
+      if (target && !sel.dataset.userPicked) sel.value = target.value;
+    }
+    const badge = document.getElementById('acctBadge');
+    if (badge && bankId) {
+      const clean = badge.textContent.replace(/\s*•\s*(VND|JPY|CNY|USD|RUB)$/i, '');
+      badge.textContent = `${clean} • ${cur}`;
+    }
+  }
+
+  function recalcBankWallet(bankId) {
+    if (typeof store === 'undefined' || !store.txByBank?.[bankId]) return;
+    const list = store.txByBank[bankId];
+    const net = list.reduce((sum, tx) => sum + (tx.type === 'out' ? -Number(tx.amountVND || 0) : Number(tx.amountVND || 0)), 0);
+    if (typeof wallet === 'object' && wallet) wallet[bankId] = net;
+    if (store.balances && typeof store.balances === 'object') store.balances[bankId] = net;
+  }
+
+  const origOpenBill = window.openBillModal;
+  window.openBillModal = function(tx, bank, meta = {}) {
+    activeBillRef = { bankId: meta.bankId || bank?.id || activeBankId, index: meta.index ?? 0, tx };
+    const editBox = document.getElementById('billEditBox');
+    if (editBox) editBox.style.display = 'none';
+    if (typeof origOpenBill === 'function') return origOpenBill(tx, bank);
+  };
+
+  window.toggleEditBill = function(open) {
+    const box = document.getElementById('billEditBox');
+    if (!box || !activeBillRef?.tx) return;
+    box.style.display = open ? 'block' : 'none';
+    if (!open) return;
+    const tx = activeBillRef.tx;
+    document.getElementById('editTxType').value = tx.type === 'out' ? 'out' : 'in';
+    document.getElementById('editTxAmount').value = Number(tx.amountVND || 0);
+    document.getElementById('editTxTitle').value = tx.title || '';
+    document.getElementById('editTxDetail').value = tx.detail || '';
+    const d = new Date();
+    const p = n => String(n).padStart(2, '0');
+    document.getElementById('editTxTime').value = `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+  };
+
+  window.saveEditedBill = function() {
+    if (!activeBillRef || typeof store === 'undefined') return;
+    const { bankId, index } = activeBillRef;
+    const list = store.txByBank?.[bankId];
+    if (!list || !list[index]) return;
+    const amt = Number(document.getElementById('editTxAmount').value || 0);
+    if (amt <= 0) return alert('Số tiền phải lớn hơn 0.');
+    const tVal = document.getElementById('editTxTime').value;
+    const tx = list[index];
+    tx.type = document.getElementById('editTxType').value === 'out' ? 'out' : 'in';
+    tx.amountVND = amt;
+    tx.rawAmount = amt;
+    tx.title = document.getElementById('editTxTitle').value.trim() || tx.title;
+    tx.detail = document.getElementById('editTxDetail').value.trim() || tx.detail;
+    if (tVal) { tx.time = new Date(tVal).toLocaleString('vi-VN'); tx._customTimeApplied = true; }
+    recalcBankWallet(bankId);
+    if (typeof saveStore === 'function') saveStore();
+    if (typeof render === 'function') render();
+    const bank = (typeof BANKS !== 'undefined' ? BANKS.find(b => b.id === bankId) : null) || { id: bankId, name: bankId };
+    window.openBillModal(tx, bank, { bankId, index });
+  };
+
+  window.deleteCurrentBill = function() {
+    if (!activeBillRef || typeof store === 'undefined') return;
+    if (!confirm('Xóa giao dịch này?')) return;
+    const { bankId, index } = activeBillRef;
+    const list = store.txByBank?.[bankId];
+    if (!list || !list[index]) return;
+    list.splice(index, 1);
+    recalcBankWallet(bankId);
+    if (typeof saveStore === 'function') saveStore();
+    if (typeof closeBillModal === 'function') closeBillModal();
+    if (typeof render === 'function') render();
+  };
+
+  document.addEventListener('change', (e) => {
+    if (e.target?.matches('select[id*="cur" i], select[name*="cur" i], #currencySelect, #currency')) {
+      e.target.dataset.userPicked = '1';
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    const item = e.target.closest('.tx-item, .history-item, [data-tx-index]');
+    if (item && typeof store !== 'undefined') {
+      const bankId = (typeof activeBankId !== 'undefined' && activeBankId) || Object.keys(store.txByBank || {})[0];
+      const list = store.txByBank?.[bankId] || [];
+      const idx = Number(item.dataset.txIndex ?? [...item.parentElement.children].indexOf(item));
+      const tx = list[idx];
+      if (tx) {
+        const bank = (typeof BANKS !== 'undefined' ? BANKS.find(b => b.id === bankId) : null) || { id: bankId, name: bankId };
+        window.openBillModal(tx, bank, { bankId, index: idx });
+      }
+    }
+    setTimeout(applyDefaultCurrency, 30);
+  });
+
+  const origRender = window.render;
+  if (typeof origRender === 'function') {
+    window.render = function(...args) {
+      const r = origRender.apply(this, args);
+      applyDefaultCurrency();
+      return r;
+    };
+  }
+  applyDefaultCurrency();
+})();
+(function reorderBankTabs() {
+  const ORDER = ['mb', 'visa', 'paypal', 'smbc', 'alipay', 'sber'];
+  const rank = (el) => {
+    const raw = `${el.dataset?.bank || ''} ${el.id || ''} ${el.textContent || ''}`.toLowerCase().replace(/[^a-z]/g, '');
+    const i = ORDER.findIndex((k) => raw.includes(k));
+    return i === -1 ? 999 : i;
+  };
+  function applyOrder() {
+    const container = document.getElementById('bankTabs') || document.querySelector('.banks');
+    if (!container) return;
+    const items = [...container.children];
+    if (items.length < 2) return;
+    items.sort((a, b) => rank(a) - rank(b)).forEach((el) => container.appendChild(el));
+    if (typeof BANKS !== 'undefined' && Array.isArray(BANKS)) {
+      BANKS.sort((a, b) => rank({ textContent: `${a.id || ''} ${a.name || ''}` }) - rank({ textContent: `${b.id || ''} ${b.name || ''}` }));
+    }
+  }
+  const origRender = window.render;
+  if (typeof origRender === 'function') {
+    window.render = function(...args) {
+      const r = origRender.apply(this, args);
+      applyOrder();
+      return r;
+    };
+  }
+  setTimeout(applyOrder, 50);
+})();
 
   </script>
   <button id="btnMenu" class="menu-btn" type="button" onclick="toggleDrawer(true)">☰</button>
@@ -640,6 +799,27 @@ function copyBillText() { navigator.clipboard?.writeText(lastBillText).then(() =
       <button type="button" class="bill-copy" onclick="copyBillText()">Copy bill</button>
       <button type="button" class="bill-close" onclick="closeBillModal()">Đóng</button>
     </div>
+  </div>
+</div>
+<div class="bill-actions" style="flex-wrap:wrap;">
+  <button type="button" class="bill-copy" onclick="copyBillText()">Copy bill</button>
+  <button type="button" style="background:#2563eb;color:#fff;" onclick="toggleEditBill(true)">Sửa</button>
+  <button type="button" style="background:#dc2626;color:#fff;" onclick="deleteCurrentBill()">Xóa</button>
+  <button type="button" class="bill-close" onclick="closeBillModal()">Đóng</button>
+</div>
+<div id="billEditBox" style="display:none;margin-top:12px;padding-top:12px;border-top:1px dashed #cbd5e1;">
+  <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Chỉnh sửa giao dịch</div>
+  <select id="editTxType" style="width:100%;padding:7px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:8px;">
+    <option value="in">Nhận tiền (+)</option>
+    <option value="out">Chuyển tiền (-)</option>
+  </select>
+  <input id="editTxAmount" type="number" step="any" placeholder="Số tiền (VND)" style="width:100%;padding:7px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;">
+  <input id="editTxTitle" placeholder="Tiêu đề / Người nhận-gửi" style="width:100%;padding:7px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;">
+  <input id="editTxDetail" placeholder="Chi tiết tài khoản" style="width:100%;padding:7px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;">
+  <input id="editTxTime" type="datetime-local" style="width:100%;padding:7px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;">
+  <div style="display:flex;gap:8px;">
+    <button type="button" style="flex:1;padding:9px;border:0;border-radius:8px;background:#16a34a;color:#fff;font-weight:700;" onclick="saveEditedBill()">Lưu sửa</button>
+    <button type="button" style="flex:1;padding:9px;border:0;border-radius:8px;background:#e2e8f0;color:#0f172a;font-weight:700;" onclick="toggleEditBill(false)">Hủy</button>
   </div>
 </div>
 
