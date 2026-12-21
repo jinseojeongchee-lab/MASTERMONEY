@@ -90,13 +90,44 @@
     .amount-row { display: flex; align-items: center; gap: 8px; }
     .amount-input {
       flex: 1; border: none; background: transparent; font-size: 26px;
-      font-weight: 800; color: #0b1628; outline: none; width: 100%;
+      font-weight: 800; color: #0b1628; outline: none; width: 100%; min-width: 0;
     }
     .currency-select {
       border: 1px solid #cbd5e1; background: #fff; border-radius: 10px;
-      padding: 6px 8px; font-size: 13px; font-weight: 700; color: #0b1628;
+      padding: 6px 8px; font-size: 13px; font-weight: 700; color: #0b1628; max-width: 148px;
     }
     .fx-preview { font-size: 12px; color: #3f51b5; font-weight: 600; margin-top: 6px; min-height: 16px; }
+
+    .fx-panel {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px;
+      padding: 10px; margin-bottom: 12px;
+    }
+    .fx-panel-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 8px;
+    }
+    .fx-panel-title { font-size: 12px; font-weight: 800; color: #0b1628; }
+    .fx-toggle-btn {
+      border: 1px solid #cbd5e1; background: #fff; color: #0b1628;
+      border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .fx-search {
+      width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 13px; background: #fff; margin-bottom: 8px;
+    }
+    .fx-table-wrap {
+      max-height: 220px; overflow-y: auto; border: 1px solid #e5e7eb;
+      border-radius: 10px; background: #fff;
+    }
+    .fx-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .fx-table th {
+      position: sticky; top: 0; background: #eef2ff; color: #1e293b;
+      text-align: left; padding: 7px 8px; font-weight: 700; border-bottom: 1px solid #dbeafe;
+    }
+    .fx-table td { padding: 7px 8px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    .fx-table tr.fx-row { cursor: pointer; }
+    .fx-table tr.fx-row:hover, .fx-table tr.fx-row.active { background: #eff6ff; }
+    .fx-note { font-size: 11px; color: #64748b; margin-top: 6px; line-height: 1.35; }
 
     .suggestions { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
     .sugg-btn {
@@ -223,15 +254,36 @@
       <div class="amount-box">
         <div class="amount-row">
           <input type="text" inputmode="numeric" id="amountInput" class="amount-input" placeholder="1.000.000" oninput="onAmountInput()" />
-          <select id="currencySelect" class="currency-select" onchange="onCurrencyChange()">
-            <option value="VND">VND</option>
-            <option value="USD">USD</option>
-            <option value="JPY">JPY</option>
-            <option value="CNY">CNY</option>
-            <option value="RUB">RUB</option>
-          </select>
+          <select id="currencySelect" class="currency-select" onchange="onCurrencyChange()"></select>
         </div>
         <div class="fx-preview" id="fxPreview"></div>
+      </div>
+
+      <!-- Bảng đổi tỷ giá 42 đồng tiền -->
+      <div class="fx-panel">
+        <div class="fx-panel-top">
+          <div class="fx-panel-title">Bảng tỷ giá 42 ngoại tệ (1 đơn vị = VND)</div>
+          <button type="button" class="fx-toggle-btn" id="btnToggleFxTable" onclick="toggleFxTable()">Ẩn/Hiện bảng</button>
+        </div>
+        <div id="fxTableBodyWrap">
+          <input type="text" id="fxSearchInput" class="fx-search" placeholder="Tìm mã (USD, JPY, CNY...), tên tiền hoặc quốc gia..." oninput="renderFxTable()" />
+          <div class="fx-table-wrap">
+            <table class="fx-table">
+              <thead>
+                <tr>
+                  <th>Quốc gia / Tiền</th>
+                  <th>Mã</th>
+                  <th>Ký hiệu</th>
+                  <th>Tỷ giá</th>
+                </tr>
+              </thead>
+              <tbody id="fxTableRows"></tbody>
+            </table>
+          </div>
+          <div class="fx-note">
+            Tỷ giá tham khảo (VietinBank 21/12/2026 &amp; thị trường tham khảo, đã làm tròn). Bấm 1 dòng để chọn ngoại tệ.
+          </div>
+        </div>
       </div>
 
       <div class="suggestions" id="suggestions"></div>
@@ -333,7 +385,54 @@
     const STORAGE_KEY = 'mastermoney_v2';
     const AVATAR_KEY = 'mastermoney_fixed_avatar_v1';
 
-    const RATE_TO_VND = { VND: 1, USD: 25400, JPY: 165, CNY: 3500, RUB: 260 };
+    // Bảng 42 đồng tiền phổ biến (tỷ giá tham khảo sang VND)
+    const CURRENCIES_42 = [
+      { country: 'Việt Nam', name: 'Đồng Việt Nam', code: 'VND', symbol: '₫', rate: 1 },
+      { country: 'Trung Quốc', name: 'Nhân dân tệ', code: 'CNY', symbol: '¥', rate: 4000 },
+      { country: 'Nhật Bản', name: 'Yên', code: 'JPY', symbol: '¥', rate: 200 },
+      { country: 'Hàn Quốc', name: 'Won', code: 'KRW', symbol: '₩', rate: 25 },
+      { country: 'Đài Loan', name: 'Đô la Đài Loan mới', code: 'TWD', symbol: 'NT$', rate: 1000 },
+      { country: 'Hồng Kông', name: 'Đô la Hồng Kông', code: 'HKD', symbol: 'HK$', rate: 4000 },
+      { country: 'Singapore', name: 'Đô la Singapore', code: 'SGD', symbol: 'S$', rate: 25000 },
+      { country: 'Thái Lan', name: 'Baht', code: 'THB', symbol: '฿', rate: 1000 },
+      { country: 'Malaysia', name: 'Ringgit', code: 'MYR', symbol: 'RM', rate: 8000 },
+      { country: 'Indonesia', name: 'Rupiah', code: 'IDR', symbol: 'Rp', rate: 3 },
+      { country: 'Philippines', name: 'Peso', code: 'PHP', symbol: '₱', rate: 500 },
+      { country: 'Ấn Độ', name: 'Rupee', code: 'INR', symbol: '₹', rate: 350 },
+      { country: 'Pakistan', name: 'Rupee', code: 'PKR', symbol: 'Rs', rate: 150 },
+      { country: 'UAE', name: 'Dirham', code: 'AED', symbol: 'د.إ', rate: 8000 },
+      { country: 'Ả Rập Xê Út', name: 'Riyal', code: 'SAR', symbol: '﷼', rate: 8000 },
+      { country: 'Kuwait', name: 'Dinar', code: 'KWD', symbol: 'KD', rate: 85000 },
+      { country: 'Lào', name: 'Kip', code: 'LAK', symbol: '₭', rate: 2 },
+      { country: 'Campuchia', name: 'Riel', code: 'KHR', symbol: '៛', rate: 8 },
+      { country: 'Qatar', name: 'Riyal', code: 'QAR', symbol: '﷼', rate: 8000 },
+      { country: 'Anh', name: 'Bảng Anh', code: 'GBP', symbol: '£', rate: 35000 },
+      { country: 'Liên minh châu Âu', name: 'Euro', code: 'EUR', symbol: '€', rate: 30000 },
+      { country: 'Nga', name: 'Rúp', code: 'RUB', symbol: '₽', rate: 400 },
+      { country: 'Thụy Sĩ', name: 'Franc', code: 'CHF', symbol: 'Fr', rate: 35000 },
+      { country: 'Thụy Điển', name: 'Krona', code: 'SEK', symbol: 'kr', rate: 3500 },
+      { country: 'Na Uy', name: 'Krone', code: 'NOK', symbol: 'kr', rate: 4500 },
+      { country: 'Đan Mạch', name: 'Krone', code: 'DKK', symbol: 'kr', rate: 4500 },
+      { country: 'Ba Lan', name: 'Zloty', code: 'PLN', symbol: 'zł', rate: 8000 },
+      { country: 'Thổ Nhĩ Kỳ', name: 'Lira', code: 'TRY', symbol: '₺', rate: 650 },
+      { country: 'Cộng hòa Séc', name: 'Koruna', code: 'CZK', symbol: 'Kč', rate: 2000 },
+      { country: 'Mỹ', name: 'Đô la Mỹ', code: 'USD', symbol: '$', rate: 30000 },
+      { country: 'Canada', name: 'Đô la Canada', code: 'CAD', symbol: 'C$', rate: 25000 },
+      { country: 'Mexico', name: 'Peso', code: 'MXN', symbol: '$', rate: 2000 },
+      { country: 'Brazil', name: 'Real', code: 'BRL', symbol: 'R$', rate: 5500 },
+      { country: 'Argentina', name: 'Peso', code: 'ARS', symbol: '$', rate: 25 },
+      { country: 'Chile', name: 'Peso', code: 'CLP', symbol: '$', rate: 30 },
+      { country: 'Úc', name: 'Đô la Úc', code: 'AUD', symbol: 'A$', rate: 20000 },
+      { country: 'New Zealand', name: 'Đô la New Zealand', code: 'NZD', symbol: 'NZ$', rate: 16000 },
+      { country: 'Fiji', name: 'Đô la Fiji', code: 'FJD', symbol: 'FJ$', rate: 15000 },
+      { country: 'Nam Phi', name: 'Rand', code: 'ZAR', symbol: 'R', rate: 2000 },
+      { country: 'Ai Cập', name: 'Bảng Ai Cập', code: 'EGP', symbol: 'E£', rate: 600 },
+      { country: 'Nigeria', name: 'Naira', code: 'NGN', symbol: '₦', rate: 20 },
+      { country: 'Kenya', name: 'Shilling', code: 'KES', symbol: 'KSh', rate: 300 },
+      { country: 'Morocco', name: 'Dirham', code: 'MAD', symbol: 'د.م.', rate: 3500 }
+    ];
+
+    const CURRENCY_MAP = Object.fromEntries(CURRENCIES_42.map(c => [c.code, c]));
     const DEFAULT_CURRENCY_BY_BANK = {
       MB: 'VND', VISA: 'VND', PayPal: 'USD', SMBC: 'JPY', 'Alipay+': 'CNY', Sberbank: 'RUB'
     };
@@ -375,13 +474,62 @@
     let store = loadStore();
     let activeBankId = 'MB';
     let currentModalType = 'out';
-    let editingTxRef = null; // { bankId, index } khi đang sửa bill
-    let activeBillRef = null;  // { bankId, index, tx }
+    let editingTxRef = null;
+    let activeBillRef = null;
     let lastBillText = '';
+    let fxTableVisible = true;
 
     const getBank = id => BANKS.find(b => b.id === id) || BANKS[0];
+    const getCur = code => CURRENCY_MAP[code] || CURRENCY_MAP.VND;
     const fmtNum = n => Math.round(Number(n) || 0).toLocaleString('vi-VN');
     const fmtVND = n => fmtNum(n) + 'đ';
+
+    function populateCurrencySelect() {
+      const sel = document.getElementById('currencySelect');
+      sel.innerHTML = CURRENCIES_42.map(c =>
+        `<option value="${c.code}">${c.code} (${c.symbol}) • ${fmtNum(c.rate)}đ</option>`
+      ).join('');
+    }
+
+    function toggleFxTable() {
+      fxTableVisible = !fxTableVisible;
+      document.getElementById('fxTableBodyWrap').style.display = fxTableVisible ? 'block' : 'none';
+      if (fxTableVisible) renderFxTable();
+    }
+
+    function renderFxTable() {
+      const q = (document.getElementById('fxSearchInput')?.value || '').trim().toLowerCase();
+      const activeCur = document.getElementById('currencySelect')?.value || 'VND';
+      const rows = CURRENCIES_42.filter(c =>
+        !q ||
+        c.code.toLowerCase().includes(q) ||
+        c.name.toLowerCase().includes(q) ||
+        c.country.toLowerCase().includes(q) ||
+        c.symbol.toLowerCase().includes(q)
+      );
+      const tbody = document.getElementById('fxTableRows');
+      if (!tbody) return;
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#64748b;">Không tìm thấy đồng tiền phù hợp</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map(c => `
+        <tr class="fx-row ${c.code === activeCur ? 'active' : ''}" onclick="selectCurrencyFromTable('${c.code}')">
+          <td><strong>${c.country}</strong><br><span style="color:#64748b;">${c.name}</span></td>
+          <td><strong>${c.code}</strong></td>
+          <td>${c.symbol}</td>
+          <td>${fmtVND(c.rate)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function selectCurrencyFromTable(code) {
+      const sel = document.getElementById('currencySelect');
+      sel.value = code;
+      sel.dataset.userPicked = '1';
+      renderFxTable();
+      updateFxPreview();
+    }
 
     function saveStore() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
@@ -465,6 +613,7 @@
       list.innerHTML = txs.map((t, idx) => {
         const bankLabel = t.bankLabel || bank.label;
         const cleanTitle = String(t.title || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+        const curObj = getCur(t.currency || 'VND');
         return `
           <div class="item tx-item" data-tx-index="${idx}" onclick="openBillByIndex(${idx})">
             <div>
@@ -476,7 +625,7 @@
             </div>
             <div class="amt ${t.type}">
               ${t.type === 'in' ? '+' : '-'}${fmtVND(t.amountVND)}
-              ${t.currency && t.currency !== 'VND' ? `<div style="font-size:11px;color:#6b7280;text-align:right;">(${fmtNum(t.rawAmount)} ${t.currency})</div>` : ''}
+              ${t.currency && t.currency !== 'VND' ? `<div style="font-size:11px;color:#6b7280;text-align:right;">(${fmtNum(t.rawAmount)} ${curObj.code} ${curObj.symbol})</div>` : ''}
             </div>
           </div>
         `;
@@ -541,6 +690,7 @@
       }
 
       txMemo.value = existingTx?.memo || '';
+      if (fxTableVisible) renderFxTable();
       updateFxPreview();
       document.getElementById('txOverlay').classList.add('show');
     }
@@ -585,19 +735,22 @@
 
     function onCurrencyChange() {
       document.getElementById('currencySelect').dataset.userPicked = '1';
+      renderFxTable();
       updateFxPreview();
     }
 
     function updateFxPreview() {
       const raw = getRawAmount();
-      const cur = document.getElementById('currencySelect').value;
+      const cur = getCur(document.getElementById('currencySelect').value);
       const fxEl = document.getElementById('fxPreview');
-      if (!raw || cur === 'VND') {
-        fxEl.textContent = '';
+      if (cur.code === 'VND') {
+        fxEl.textContent = raw ? `1 VND = 1đ • Tổng: ${fmtVND(raw)}` : '1 VND = 1đ';
         return;
       }
-      const converted = Math.round(raw * (RATE_TO_VND[cur] || 1));
-      fxEl.textContent = `Tự động quy đổi ≈ ${fmtVND(converted)} (1 ${cur} ≈ ${fmtNum(RATE_TO_VND[cur] || 1)}đ)`;
+      const converted = Math.round(raw * cur.rate);
+      fxEl.textContent = raw
+        ? `Quy đổi ≈ ${fmtVND(converted)} (1 ${cur.code} ${cur.symbol} = ${fmtVND(cur.rate)} • ${cur.name})`
+        : `1 ${cur.code} ${cur.symbol} = ${fmtVND(cur.rate)} • ${cur.country} (${cur.name})`;
     }
 
     function recalcWallet(walletId) {
@@ -621,7 +774,8 @@
         return;
       }
       const currency = document.getElementById('currencySelect').value;
-      const amountVND = Math.round(rawAmount * (RATE_TO_VND[currency] || 1));
+      const curObj = getCur(currency);
+      const amountVND = Math.round(rawAmount * curObj.rate);
 
       const targetBankId = editingTxRef?.bankId || activeBankId;
       const bank = getBank(targetBankId);
@@ -688,6 +842,7 @@
       const amtText = `${sign}${fmtVND(tx.amountVND || 0)}`;
       const bankName = tx.bankLabel || bank.label || bank.id;
       const cleanTitle = String(tx.title || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+      const curObj = getCur(tx.currency || 'VND');
 
       document.getElementById('billBank').textContent = `MASTERMONEY • ${bankName}`;
       document.getElementById('billAmt').textContent = amtText;
@@ -700,7 +855,7 @@
         ['Loại GD', tx.type === 'out' ? 'Chuyển tiền' : 'Nhận tiền'],
         ['Chi tiết', tx.detail || '-'],
         ['Nội dung CK', tx.memo || '-'],
-        ['Nguyên tệ', tx.rawAmount ? `${fmtNum(tx.rawAmount)} ${tx.currency || 'VND'}` : amtText],
+        ['Nguyên tệ', `${fmtNum(tx.rawAmount ?? tx.amountVND ?? 0)} ${curObj.code} (${curObj.symbol}) • 1 = ${fmtVND(curObj.rate)}`],
         ['Thời gian', tx.time || new Date().toLocaleString('vi-VN')]
       ];
       document.getElementById('billRows').innerHTML = rows.map(([k, v]) => `<div class="bill-row"><span>${k}</span><span>${v}</span></div>`).join('');
@@ -754,6 +909,7 @@
         exportedAt: new Date().toISOString(),
         profile: FIXED_PROFILE,
         avatar: localStorage.getItem(AVATAR_KEY) || '',
+        currenciesCount: CURRENCIES_42.length,
         store
       };
       const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
@@ -791,6 +947,8 @@
       }
     }
 
+    populateCurrencySelect();
+    renderFxTable();
     renderAvatar();
     render();
   </script>
