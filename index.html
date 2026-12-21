@@ -59,17 +59,22 @@
       margin-bottom: 8px; cursor: pointer;
     }
     .item:active { background: #f8fafc; }
+    .item-bank {
+      display: inline-block; font-size: 11px; font-weight: 800; color: #3f51b5;
+      background: #eef2ff; padding: 2px 8px; border-radius: 6px; margin-bottom: 4px;
+    }
     .item .note { font-size: 14px; font-weight: 700; color: #111827; }
     .item .sub { font-size: 12px; color: #4b5563; margin-top: 2px; }
+    .item .memo { font-size: 12px; color: #0f172a; margin-top: 2px; }
     .item .time { font-size: 11px; color: #9ca3af; margin-top: 3px; }
-    .item .amt { font-weight: 700; font-size: 14px; white-space: nowrap; }
+    .item .amt { font-weight: 700; font-size: 14px; white-space: nowrap; text-align: right; }
     .item .amt.in { color: #059669; }
     .item .amt.out { color: #dc2626; }
 
-    /* Modal Popup */
+    /* Modal Popup Tạo / Sửa giao dịch */
     .overlay {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
-      display: none; align-items: flex-end; justify-content: center; z-index: 100;
+      display: none; align-items: flex-end; justify-content: center; z-index: 1300;
     }
     .overlay.show { display: flex; }
     .modal {
@@ -114,31 +119,58 @@
     .btn-submit {
       background: #0b1628; color: #fff; border: none; border-radius: 999px;
       padding: 13px 40px; font-size: 15px; font-weight: 800; cursor: pointer;
-      min-width: 200px;
+      min-width: 220px;
     }
 
     /* Drawer */
     .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; z-index: 999; }
     .drawer-backdrop.open { display: block; }
-    .drawer { position: fixed; top: 0; left: 0; width: 300px; max-width: 88vw; height: 100%; background: #fff; color: #0f172a; padding: 16px; box-shadow: 2px 0 16px rgba(0,0,0,.18); overflow-y: auto; }
-    .drawer h3, .drawer h4 { margin: 10px 0 6px; }
-    .drawer hr { border: 0; border-top: 1px solid #e5e7eb; margin: 12px 0; }
-    .drawer input { width: 100%; padding: 8px 10px; margin: 5px 0; border: 1px solid #cbd5e1; border-radius: 8px; }
-    .drawer button { width: 100%; padding: 9px; margin-top: 6px; border: 0; border-radius: 8px; background: #0b1628; color: #fff; font-weight: 700; cursor: pointer; }
-    .drawer button.secondary { background: #e2e8f0; color: #0f172a; }
-    .auth-box { padding: 10px; border-radius: 8px; background: #f1f5f9; font-size: 13px; line-height: 1.45; }
+    .drawer {
+      position: fixed; top: 0; left: 0; width: 310px; max-width: 88vw; height: 100%;
+      background: #fff; color: #0f172a; padding: 18px 16px;
+      box-shadow: 2px 0 16px rgba(0,0,0,.18); overflow-y: auto;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .drawer-top { display: flex; justify-content: space-between; align-items: center; }
+    .profile-card {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px;
+      padding: 14px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
+    }
+    .avatar-wrap {
+      width: 84px; height: 84px; border-radius: 999px; overflow: hidden;
+      background: #0b1628; color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 26px; font-weight: 800; border: 3px solid #3f51b5;
+    }
+    .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .profile-name { font-size: 16px; font-weight: 800; letter-spacing: 0.3px; }
+    .profile-handle { font-size: 13px; color: #64748b; font-weight: 600; }
+    .drawer-btn {
+      width: 100%; padding: 11px 12px; border: 0; border-radius: 10px;
+      background: #0b1628; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .drawer-btn.secondary { background: #e2e8f0; color: #0f172a; }
+    .drawer-io { display: flex; flex-direction: column; gap: 8px; }
 
-    /* Bill Modal */
-    .bill-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1200; }
-    .bill-backdrop.open { display: flex; }
-    .bill-card { width: 100%; max-width: 390px; max-height: 90vh; overflow-y: auto; background: #fff; color: #0f172a; border-radius: 18px; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,.28); }
-    .bill-head { text-align: center; border-bottom: 1px dashed #cbd5e1; padding-bottom: 12px; margin-bottom: 12px; }
-    .bill-amt { font-size: 26px; font-weight: 800; margin: 6px 0; }
-    .bill-row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 6px 0; border-bottom: 1px solid #f1f5f9; }
-    .bill-row span:first-child { color: #64748b; }
-    .bill-row span:last-child { font-weight: 600; text-align: right; }
-    .bill-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
-    .bill-actions button { flex: 1 1 45%; padding: 10px; border: 0; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    /* Bill dọc full màn hình không bo góc */
+    .bill-backdrop {
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      background: #fff; display: none; z-index: 1200;
+    }
+    .bill-backdrop.open { display: flex; flex-direction: column; }
+    .bill-card {
+      width: 100%; height: 100%; max-width: none; max-height: none;
+      border-radius: 0; background: #fff; color: #0f172a;
+      padding: 20px 18px 24px; display: flex; flex-direction: column;
+      justify-content: space-between; overflow-y: auto;
+    }
+    .bill-head { text-align: center; border-bottom: 1px dashed #cbd5e1; padding: 12px 0 16px; margin-bottom: 14px; }
+    .bill-amt { font-size: 32px; font-weight: 800; margin: 8px 0; }
+    .bill-rows { flex: 1; }
+    .bill-row { display: flex; justify-content: space-between; gap: 14px; font-size: 14px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+    .bill-row span:first-child { color: #64748b; flex: 0 0 auto; }
+    .bill-row span:last-child { font-weight: 600; text-align: right; word-break: break-word; }
+    .bill-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+    .bill-actions button { padding: 13px; border: 0; border-radius: 0; font-size: 14px; font-weight: 700; cursor: pointer; }
     .bill-copy { background: #0b1628; color: #fff; }
     .bill-edit { background: #2563eb; color: #fff; }
     .bill-del { background: #dc2626; color: #fff; }
@@ -153,7 +185,7 @@
 
   <div class="greet">
     <h1 id="greetTitle">MASTERMONEY</h1>
-    <p id="greetSub">Xin chào, Tran Ha Linh!</p>
+    <p id="greetSub">Xin chào, TRAN HA LINH!</p>
   </div>
 
   <div class="banks" id="bankTabs"></div>
@@ -161,7 +193,7 @@
   <div class="card">
     <div class="card-top">
       <div class="label" id="cardLabel">Tổng số dư</div>
-      <div class="acct-badge" id="acctBadge">MB • 20121228 • VND</div>
+      <div class="acct-badge" id="acctBadge">MB • VND</div>
     </div>
     <div class="balance" id="balance">0đ</div>
     <div class="stats">
@@ -180,7 +212,7 @@
     <div id="list"></div>
   </div>
 
-  <!-- Popup Chuyển / Nhận tiền -->
+  <!-- Popup Tạo / Sửa giao dịch -->
   <div class="overlay" id="txOverlay" onclick="if(event.target===this) closeModal()">
     <div class="modal">
       <div class="modal-header">
@@ -218,6 +250,10 @@
           <label id="srcAccLabel">Số tài khoản</label>
           <input type="text" id="srcAcc" placeholder="Nhập số tài khoản" />
         </div>
+        <div class="field">
+          <label for="txMemo">Nội dung chuyển khoản</label>
+          <input type="text" id="txMemo" placeholder="Tự điền nội dung chuyển khoản" />
+        </div>
       </div>
 
       <div class="section-box">
@@ -247,71 +283,55 @@
     </div>
   </div>
 
-  <!-- Drawer Tài khoản -->
+  <!-- Drawer 3 gạch: Profile cố định + Xuất / Nhập dữ liệu -->
   <div id="drawerBackdrop" class="drawer-backdrop" onclick="if(event.target===this)toggleDrawer(false)">
     <div class="drawer">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3>Tài khoản</h3>
-        <button type="button" class="secondary" style="width:auto;padding:6px 10px;margin:0;" onclick="toggleDrawer(false)">Đóng</button>
+      <div class="drawer-top">
+        <h3>Hồ sơ</h3>
+        <button type="button" class="drawer-btn secondary" style="width:auto;padding:6px 12px;" onclick="toggleDrawer(false)">Đóng</button>
       </div>
-      <div id="authStatus" class="auth-box">Trạng thái: Chưa đăng nhập (Khách)</div>
-      <hr>
-      <h4>Tạo hồ sơ mới</h4>
-      <input id="regName" placeholder="Tên hiển thị">
-      <input id="regUser" placeholder="Tên đăng nhập">
-      <input id="regPass" type="password" placeholder="Mật khẩu">
-      <button type="button" onclick="createProfile()">Tạo hồ sơ &amp; đăng nhập</button>
-      <hr>
-      <h4>Đăng nhập</h4>
-      <input id="loginUser" placeholder="Tên đăng nhập">
-      <input id="loginPass" type="password" placeholder="Mật khẩu">
-      <button type="button" onclick="loginProfile()">Đăng nhập</button>
-      <button type="button" class="secondary" onclick="logoutProfile()">Đăng xuất</button>
-      <hr>
-      <h4>Sao lưu / Chuyển máy (JSON)</h4>
-      <button type="button" onclick="exportAccountJson()">Xuất JSON (kèm acc &amp; trạng thái)</button>
-      <input id="importJsonFile" type="file" accept="application/json,.json" onchange="importAccountJson(event)">
+
+      <div class="profile-card">
+        <div class="avatar-wrap" id="avatarBox">THL</div>
+        <div class="profile-name">TRAN HA LINH</div>
+        <div class="profile-handle">tranlinh.2812</div>
+        <input id="avatarFileInput" type="file" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)">
+        <button type="button" class="drawer-btn secondary" onclick="document.getElementById('avatarFileInput').click()">Đổi ảnh đại diện</button>
+      </div>
+
+      <div class="drawer-io">
+        <button type="button" class="drawer-btn" onclick="exportAccountJson()">Xuất dữ liệu</button>
+        <input id="importJsonFile" type="file" accept="application/json,.json" style="display:none;" onchange="importAccountJson(event)">
+        <button type="button" class="drawer-btn secondary" onclick="document.getElementById('importJsonFile').click()">Nhập dữ liệu</button>
+      </div>
     </div>
   </div>
 
-  <!-- Modal Bill chi tiết -->
-  <div id="billBackdrop" class="bill-backdrop" onclick="if(event.target===this)closeBillModal()">
+  <!-- Bill dọc full màn hình không bo góc -->
+  <div id="billBackdrop" class="bill-backdrop">
     <div class="bill-card">
-      <div class="bill-head">
-        <div id="billBank" style="font-size:12px;font-weight:700;color:#475569;">MASTERMONEY</div>
-        <div id="billAmt" class="bill-amt">0đ</div>
-        <div id="billTitle" style="font-size:13px;color:#334155;">Biên lai giao dịch</div>
+      <div>
+        <div class="bill-head">
+          <div id="billBank" style="font-size:13px;font-weight:800;color:#475569;">MASTERMONEY</div>
+          <div id="billAmt" class="bill-amt">0đ</div>
+          <div id="billTitle" style="font-size:14px;color:#334155;">Biên lai giao dịch</div>
+        </div>
+        <div id="billRows" class="bill-rows"></div>
       </div>
-      <div id="billRows"></div>
+
       <div class="bill-actions">
         <button type="button" class="bill-copy" onclick="copyBillText()">Copy bill</button>
-        <button type="button" class="bill-edit" onclick="toggleEditBill(true)">Sửa</button>
+        <button type="button" class="bill-edit" onclick="editCurrentBill()">Sửa</button>
         <button type="button" class="bill-del" onclick="deleteCurrentBill()">Xóa</button>
         <button type="button" class="bill-close" onclick="closeBillModal()">Đóng</button>
-      </div>
-      <div id="billEditBox" style="display:none;margin-top:12px;padding-top:12px;border-top:1px dashed #cbd5e1;">
-        <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Chỉnh sửa giao dịch</div>
-        <select id="editTxType" style="width:100%;padding:7px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:8px;">
-          <option value="in">Nhận tiền (+)</option>
-          <option value="out">Chuyển tiền (-)</option>
-        </select>
-        <input id="editTxAmount" type="number" step="any" placeholder="Số tiền (VND)" style="width:100%;padding:7px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:8px;">
-        <input id="editTxTitle" placeholder="Tiêu đề / Người nhận-gửi" style="width:100%;padding:7px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:8px;">
-        <input id="editTxDetail" placeholder="Chi tiết tài khoản" style="width:100%;padding:7px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:8px;">
-        <input id="editTxTime" type="datetime-local" style="width:100%;padding:7px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:8px;">
-        <div style="display:flex;gap:8px;">
-          <button type="button" style="flex:1;padding:9px;border:0;border-radius:8px;background:#16a34a;color:#fff;font-weight:700;cursor:pointer;" onclick="saveEditedBill()">Lưu sửa</button>
-          <button type="button" style="flex:1;padding:9px;border:0;border-radius:8px;background:#e2e8f0;color:#0f172a;font-weight:700;cursor:pointer;" onclick="toggleEditBill(false)">Hủy</button>
-        </div>
       </div>
     </div>
   </div>
 
   <script>
-    const USER_NAME = 'Tran Ha Linh';
+    const FIXED_PROFILE = { name: 'TRAN HA LINH', handle: 'tranlinh.2812' };
     const STORAGE_KEY = 'mastermoney_v2';
-    const PROFILE_KEY = 'mastermoney_profiles_v1';
-    const SESSION_KEY = 'mastermoney_active_user_v1';
+    const AVATAR_KEY = 'mastermoney_fixed_avatar_v1';
 
     const RATE_TO_VND = { VND: 1, USD: 25400, JPY: 165, CNY: 3500, RUB: 260 };
     const DEFAULT_CURRENCY_BY_BANK = {
@@ -338,12 +358,9 @@
       txByBank: { MB: [], VISA: [], SMBC: [], 'Alipay+': [], PayPal: [], Sberbank: [] }
     });
 
-    let currentUser = localStorage.getItem(SESSION_KEY) || '';
-    function activeStorageKey() { return currentUser ? `mastermoney_v2_${currentUser}` : STORAGE_KEY; }
-
-    function loadStoreForCurrentUser() {
+    function loadStore() {
       try {
-        const raw = localStorage.getItem(activeStorageKey());
+        const raw = localStorage.getItem(STORAGE_KEY);
         const parsed = raw ? JSON.parse(raw) : makeDefaultStore();
         const def = makeDefaultStore();
         return {
@@ -355,23 +372,58 @@
       }
     }
 
-    let store = loadStoreForCurrentUser();
+    let store = loadStore();
     let activeBankId = 'MB';
     let currentModalType = 'out';
+    let editingTxRef = null; // { bankId, index } khi đang sửa bill
+    let activeBillRef = null;  // { bankId, index, tx }
     let lastBillText = '';
-    let activeBillRef = null;
 
     const getBank = id => BANKS.find(b => b.id === id) || BANKS[0];
     const fmtNum = n => Math.round(Number(n) || 0).toLocaleString('vi-VN');
     const fmtVND = n => fmtNum(n) + 'đ';
 
     function saveStore() {
-      localStorage.setItem(activeStorageKey(), JSON.stringify(store));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    }
+
+    function renderAvatar() {
+      const box = document.getElementById('avatarBox');
+      const dataUrl = localStorage.getItem(AVATAR_KEY) || '';
+      if (dataUrl) {
+        box.innerHTML = `<img src="${dataUrl}" alt="Avatar">`;
+      } else {
+        box.textContent = 'THL';
+      }
+    }
+
+    function handleAvatarUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          localStorage.setItem(AVATAR_KEY, String(reader.result || ''));
+          renderAvatar();
+        } catch {
+          alert('Ảnh quá lớn, hãy chọn ảnh nhẹ hơn.');
+        }
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
     }
 
     function toDateTimeLocalValue(d = new Date()) {
       const p = n => String(n).padStart(2, '0');
       return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    function parseVNDateTimeToInput(timeStr) {
+      if (!timeStr) return toDateTimeLocalValue();
+      const m = String(timeStr).match(/(\d{1,2}):(\d{1,2})(?::\d{1,2})?\s+(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (!m) return toDateTimeLocalValue();
+      const [, hh, mm, dd, mo, yyyy] = m;
+      return `${yyyy}-${mo.padStart(2, '0')}-${dd.padStart(2, '0')}T${hh.padStart(2, '0')}:${mm.padStart(2, '0')}`;
     }
 
     function renderTabs() {
@@ -394,13 +446,10 @@
       const wallet = store.wallets[bank.walletId] || { in: 0, out: 0 };
       const cur = DEFAULT_CURRENCY_BY_BANK[bank.id] || 'VND';
 
-      const profiles = normalizeProfiles();
-      const acc = currentUser ? profiles[currentUser] : null;
-      document.getElementById('greetSub').textContent = `Xin chào, ${acc?.name || USER_NAME}!`;
-
+      document.getElementById('greetSub').textContent = `Xin chào, ${FIXED_PROFILE.name}!`;
       document.getElementById('cardLabel').textContent =
         bank.walletId === 'MB_VISA' ? 'Tổng số dư (MB & VISA)' : `Tổng số dư (${bank.label})`;
-      document.getElementById('acctBadge').textContent = `${bank.label} • ${bank.account} • ${cur}`;
+      document.getElementById('acctBadge').textContent = `${bank.label} • ${cur}`;
       document.getElementById('balance').textContent = fmtVND((wallet.in || 0) - (wallet.out || 0));
       document.getElementById('totalIn').textContent = fmtVND(wallet.in || 0);
       document.getElementById('totalOut').textContent = fmtVND(wallet.out || 0);
@@ -412,41 +461,57 @@
         list.innerHTML = `<div class="empty">Chưa có giao dịch nào ở ${bank.label}!</div>`;
         return;
       }
-      list.innerHTML = txs.map((t, idx) => `
-        <div class="item tx-item" data-tx-index="${idx}" onclick="openBillByIndex(${idx})">
-          <div>
-            <div class="note">${t.title}</div>
-            <div class="sub">${t.detail}</div>
-            <div class="time">${t.time}</div>
+
+      list.innerHTML = txs.map((t, idx) => {
+        const bankLabel = t.bankLabel || bank.label;
+        const cleanTitle = String(t.title || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+        return `
+          <div class="item tx-item" data-tx-index="${idx}" onclick="openBillByIndex(${idx})">
+            <div>
+              <div class="item-bank">${bankLabel}</div>
+              <div class="note">${cleanTitle || (t.type === 'in' ? 'Nhận tiền' : 'Chuyển tiền')}</div>
+              <div class="sub">${t.detail || ''}</div>
+              ${t.memo ? `<div class="memo">Nội dung: ${t.memo}</div>` : ''}
+              <div class="time">${t.time || ''}</div>
+            </div>
+            <div class="amt ${t.type}">
+              ${t.type === 'in' ? '+' : '-'}${fmtVND(t.amountVND)}
+              ${t.currency && t.currency !== 'VND' ? `<div style="font-size:11px;color:#6b7280;text-align:right;">(${fmtNum(t.rawAmount)} ${t.currency})</div>` : ''}
+            </div>
           </div>
-          <div class="amt ${t.type}">
-            ${t.type === 'in' ? '+' : '-'}${fmtVND(t.amountVND)}
-            ${t.currency && t.currency !== 'VND' ? `<div style="font-size:11px;color:#6b7280;text-align:right;">(${fmtNum(t.rawAmount)} ${t.currency})</div>` : ''}
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
-    function openModal(type) {
-      currentModalType = type;
-      const bank = getBank(activeBankId);
-      const isOut = type === 'out';
-      document.getElementById('modalTitle').textContent = isOut ? 'CHUYỂN TIỀN' : 'NHẬN TIỀN';
-      document.getElementById('btnSubmitTx').textContent = isOut ? 'CHUYỂN TIỀN' : 'NHẬN TIỀN';
+    function openModal(type, existingTx = null, editRef = null) {
+      editingTxRef = editRef;
+      const bank = getBank(editRef?.bankId || activeBankId);
+      const isOut = (existingTx ? existingTx.type : type) === 'out';
+      currentModalType = isOut ? 'out' : 'in';
+
+      document.getElementById('modalTitle').textContent = editRef
+        ? (isOut ? 'SỬA CHUYỂN TIỀN' : 'SỬA NHẬN TIỀN')
+        : (isOut ? 'CHUYỂN TIỀN' : 'NHẬN TIỀN');
+      document.getElementById('btnSubmitTx').textContent = editRef
+        ? 'LƯU THAY ĐỔI'
+        : (isOut ? 'CHUYỂN TIỀN' : 'NHẬN TIỀN');
 
       const sel = document.getElementById('currencySelect');
-      sel.value = DEFAULT_CURRENCY_BY_BANK[bank.id] || 'VND';
+      sel.value = existingTx?.currency || DEFAULT_CURRENCY_BY_BANK[bank.id] || 'VND';
       delete sel.dataset.userPicked;
 
-      document.getElementById('amountInput').value = '';
-      document.getElementById('fxPreview').textContent = '';
+      const rawAmt = existingTx ? Number(existingTx.rawAmount || existingTx.amountVND || 0) : 0;
+      document.getElementById('amountInput').value = rawAmt ? fmtNum(rawAmt) : '';
       document.getElementById('suggestions').innerHTML = '';
-      document.getElementById('txCustomTime').value = toDateTimeLocalValue();
+      document.getElementById('txCustomTime').value = existingTx?.time
+        ? parseVNDateTimeToInput(existingTx.time)
+        : toDateTimeLocalValue();
 
       const srcName = document.getElementById('srcName');
       const srcBank = document.getElementById('srcBank');
       const srcAcc = document.getElementById('srcAcc');
       const srcAccLabel = document.getElementById('srcAccLabel');
+      const txMemo = document.getElementById('txMemo');
 
       const dstName = document.getElementById('dstName');
       const dstBank = document.getElementById('dstBank');
@@ -454,31 +519,34 @@
       const dstAccLabel = document.getElementById('dstAccLabel');
 
       if (isOut) {
-        srcName.value = USER_NAME; srcName.readOnly = true;
-        srcBank.value = bank.label; srcBank.readOnly = true;
+        srcName.value = existingTx?.srcName ?? FIXED_PROFILE.name; srcName.readOnly = true;
+        srcBank.value = existingTx?.srcBank ?? bank.label; srcBank.readOnly = true;
         srcAccLabel.textContent = bank.accLabel;
-        srcAcc.value = bank.account; srcAcc.readOnly = true;
+        srcAcc.value = existingTx?.srcAcc ?? bank.account; srcAcc.readOnly = true;
 
-        dstName.value = ''; dstName.readOnly = false;
-        dstBank.value = ''; dstBank.readOnly = false;
+        dstName.value = existingTx?.dstName ?? ''; dstName.readOnly = false;
+        dstBank.value = existingTx?.dstBank ?? ''; dstBank.readOnly = false;
         dstAccLabel.textContent = 'Số tài khoản';
-        dstAcc.value = ''; dstAcc.readOnly = false;
+        dstAcc.value = existingTx?.dstAcc ?? ''; dstAcc.readOnly = false;
       } else {
-        srcName.value = ''; srcName.readOnly = false;
-        srcBank.value = ''; srcBank.readOnly = false;
+        srcName.value = existingTx?.srcName ?? ''; srcName.readOnly = false;
+        srcBank.value = existingTx?.srcBank ?? ''; srcBank.readOnly = false;
         srcAccLabel.textContent = 'Số tài khoản';
-        srcAcc.value = ''; srcAcc.readOnly = false;
+        srcAcc.value = existingTx?.srcAcc ?? ''; srcAcc.readOnly = false;
 
-        dstName.value = USER_NAME; dstName.readOnly = true;
-        dstBank.value = bank.label; dstBank.readOnly = true;
+        dstName.value = existingTx?.dstName ?? FIXED_PROFILE.name; dstName.readOnly = true;
+        dstBank.value = existingTx?.dstBank ?? bank.label; dstBank.readOnly = true;
         dstAccLabel.textContent = bank.accLabel;
-        dstAcc.value = bank.account; dstAcc.readOnly = true;
+        dstAcc.value = existingTx?.dstAcc ?? bank.account; dstAcc.readOnly = true;
       }
 
+      txMemo.value = existingTx?.memo || '';
+      updateFxPreview();
       document.getElementById('txOverlay').classList.add('show');
     }
 
     function closeModal() {
+      editingTxRef = null;
       document.getElementById('txOverlay').classList.remove('show');
     }
 
@@ -554,28 +622,34 @@
       }
       const currency = document.getElementById('currencySelect').value;
       const amountVND = Math.round(rawAmount * (RATE_TO_VND[currency] || 1));
-      const bank = getBank(activeBankId);
+
+      const targetBankId = editingTxRef?.bankId || activeBankId;
+      const bank = getBank(targetBankId);
 
       const srcName = document.getElementById('srcName').value.trim() || 'Không rõ';
-      const srcBank = document.getElementById('srcBank').value.trim() || 'Không rõ';
+      const srcBank = document.getElementById('srcBank').value.trim() || bank.label;
       const srcAcc = document.getElementById('srcAcc').value.trim() || '';
+      const memo = document.getElementById('txMemo').value.trim();
 
       const dstName = document.getElementById('dstName').value.trim() || 'Không rõ';
-      const dstBank = document.getElementById('dstBank').value.trim() || 'Không rõ';
+      const dstBank = document.getElementById('dstBank').value.trim() || bank.label;
       const dstAcc = document.getElementById('dstAcc').value.trim() || '';
 
       const customTimeVal = document.getElementById('txCustomTime').value;
       const timeText = customTimeVal ? new Date(customTimeVal).toLocaleString('vi-VN') : new Date().toLocaleString('vi-VN');
 
+      const prevTx = editingTxRef ? store.txByBank[targetBankId]?.[editingTxRef.index] : null;
       const txItem = {
-        id: 'MM' + Date.now().toString().slice(-8),
+        id: prevTx?.id || ('MM' + Date.now().toString().slice(-8)),
         type: currentModalType,
+        bankLabel: bank.label,
         rawAmount,
         currency,
         amountVND,
-        title: currentModalType === 'out'
-          ? `Chuyển tới ${dstName} (${dstBank})`
-          : `Nhận từ ${srcName} (${srcBank})`,
+        srcName, srcBank, srcAcc,
+        dstName, dstBank, dstAcc,
+        memo,
+        title: currentModalType === 'out' ? `Chuyển tới ${dstName}` : `Nhận từ ${srcName}`,
         detail: currentModalType === 'out'
           ? `Từ: ${srcAcc} → Đến: ${dstAcc || '—'}`
           : `Từ: ${srcAcc || '—'} → Đến: ${dstAcc}`,
@@ -583,14 +657,23 @@
       };
 
       store.txByBank[bank.id] = store.txByBank[bank.id] || [];
-      store.txByBank[bank.id].unshift(txItem);
+      if (editingTxRef && store.txByBank[targetBankId]?.[editingTxRef.index]) {
+        store.txByBank[targetBankId][editingTxRef.index] = txItem;
+      } else {
+        store.txByBank[bank.id].unshift(txItem);
+      }
+
       recalcWallet(bank.walletId);
       saveStore();
       closeModal();
       render();
+      if (activeBillRef && activeBillRef.bankId === bank.id) {
+        const idx = editingTxRef ? editingTxRef.index : 0;
+        openBillModal(store.txByBank[bank.id][idx], bank, { bankId: bank.id, index: idx });
+      }
     }
 
-    /* Bill modal & CRUD */
+    /* Bill dọc full màn hình */
     function openBillByIndex(idx) {
       const bank = getBank(activeBankId);
       const tx = (store.txByBank[bank.id] || [])[idx];
@@ -600,32 +683,34 @@
 
     function openBillModal(tx, bank, meta = {}) {
       activeBillRef = { bankId: meta.bankId || bank.id || activeBankId, index: meta.index ?? 0, tx };
-      document.getElementById('billEditBox').style.display = 'none';
-
-      const code = tx.id || ('MM' + String(Math.abs((tx.time || '').split('').reduce((a, c) => ((a << 5) - a) + c.charCodeAt(0), 0))).padStart(8, '0'));
+      const code = tx.id || 'MM00000000';
       const sign = tx.type === 'out' ? '-' : '+';
       const amtText = `${sign}${fmtVND(tx.amountVND || 0)}`;
+      const bankName = tx.bankLabel || bank.label || bank.id;
+      const cleanTitle = String(tx.title || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
 
-      document.getElementById('billBank').textContent = `MASTERMONEY • ${bank.label || bank.name || bank.id}`;
+      document.getElementById('billBank').textContent = `MASTERMONEY • ${bankName}`;
       document.getElementById('billAmt').textContent = amtText;
       document.getElementById('billAmt').style.color = tx.type === 'out' ? '#dc2626' : '#16a34a';
-      document.getElementById('billTitle').textContent = tx.title || (tx.type === 'out' ? 'Chuyển tiền' : 'Nhận tiền');
+      document.getElementById('billTitle').textContent = cleanTitle || (tx.type === 'out' ? 'Chuyển tiền' : 'Nhận tiền');
 
       const rows = [
         ['Mã bill', code],
+        ['Ngân hàng', bankName],
         ['Loại GD', tx.type === 'out' ? 'Chuyển tiền' : 'Nhận tiền'],
         ['Chi tiết', tx.detail || '-'],
+        ['Nội dung CK', tx.memo || '-'],
         ['Nguyên tệ', tx.rawAmount ? `${fmtNum(tx.rawAmount)} ${tx.currency || 'VND'}` : amtText],
         ['Thời gian', tx.time || new Date().toLocaleString('vi-VN')]
       ];
       document.getElementById('billRows').innerHTML = rows.map(([k, v]) => `<div class="bill-row"><span>${k}</span><span>${v}</span></div>`).join('');
-      lastBillText = `MASTERMONEY (${bank.label || bank.id})\n${tx.title || ''}: ${amtText}\n` + rows.map(([k, v]) => `${k}: ${v}`).join('\n');
+      lastBillText = `MASTERMONEY (${bankName})\n${cleanTitle}: ${amtText}\n` + rows.map(([k, v]) => `${k}: ${v}`).join('\n');
       document.getElementById('billBackdrop').classList.add('open');
     }
 
     function closeBillModal() {
       document.getElementById('billBackdrop').classList.remove('open');
-      document.getElementById('billEditBox').style.display = 'none';
+      activeBillRef = null;
     }
 
     function copyBillText() {
@@ -634,42 +719,12 @@
         .catch(() => alert('Không copy tự động được.'));
     }
 
-    function toggleEditBill(open) {
-      const box = document.getElementById('billEditBox');
-      if (!box || !activeBillRef?.tx) return;
-      box.style.display = open ? 'block' : 'none';
-      if (!open) return;
-      const tx = activeBillRef.tx;
-      document.getElementById('editTxType').value = tx.type === 'out' ? 'out' : 'in';
-      document.getElementById('editTxAmount').value = Number(tx.amountVND || 0);
-      document.getElementById('editTxTitle').value = tx.title || '';
-      document.getElementById('editTxDetail').value = tx.detail || '';
-      document.getElementById('editTxTime').value = toDateTimeLocalValue();
-    }
-
-    function saveEditedBill() {
+    function editCurrentBill() {
       if (!activeBillRef) return;
       const { bankId, index } = activeBillRef;
-      const list = store.txByBank[bankId];
-      if (!list || !list[index]) return;
-
-      const amt = Number(document.getElementById('editTxAmount').value || 0);
-      if (amt <= 0) return alert('Số tiền phải lớn hơn 0.');
-
-      const tx = list[index];
-      tx.type = document.getElementById('editTxType').value === 'out' ? 'out' : 'in';
-      tx.amountVND = amt;
-      if (!tx.currency || tx.currency === 'VND') tx.rawAmount = amt;
-      tx.title = document.getElementById('editTxTitle').value.trim() || tx.title;
-      tx.detail = document.getElementById('editTxDetail').value.trim() || tx.detail;
-      const tVal = document.getElementById('editTxTime').value;
-      if (tVal) tx.time = new Date(tVal).toLocaleString('vi-VN');
-
-      const bank = getBank(bankId);
-      recalcWallet(bank.walletId);
-      saveStore();
-      render();
-      openBillModal(tx, bank, { bankId, index });
+      const tx = store.txByBank[bankId]?.[index];
+      if (!tx) return;
+      openModal(tx.type, tx, { bankId, index });
     }
 
     function deleteCurrentBill() {
@@ -687,112 +742,48 @@
       render();
     }
 
-    /* Profiles & JSON */
-    function getProfiles() { try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}'); } catch { return {}; } }
-    function setProfiles(p) { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); }
-    async function sha256(t) {
-      const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
-      return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
-    }
-    function normalizeProfiles() {
-      const r = getProfiles(); let ch = false;
-      for (const [u, v] of Object.entries(r)) {
-        if (typeof v === 'string') { r[u] = { name: u, passwordHash: v, status: 'active' }; ch = true; }
-        else if (v && !v.status) { v.status = 'active'; ch = true; }
-      }
-      if (ch) setProfiles(r);
-      return r;
-    }
-
+    /* Drawer & JSON */
     function toggleDrawer(open) {
       document.getElementById('drawerBackdrop').classList.toggle('open', open);
-      renderAuthStatus();
-    }
-
-    function renderAuthStatus() {
-      const p = normalizeProfiles(), el = document.getElementById('authStatus');
-      if (!el) return;
-      if (!currentUser) { el.textContent = 'Trạng thái: Chưa đăng nhập (Khách)'; return; }
-      const acc = p[currentUser] || { name: currentUser, status: 'active' };
-      el.textContent = `Trạng thái: ${acc.status === 'locked' ? 'Bị khóa' : 'Đã đăng nhập'} | Tên: ${acc.name} (@${currentUser})`;
-    }
-
-    async function createProfile() {
-      const name = regName.value.trim(), user = regUser.value.trim().toLowerCase(), pass = regPass.value;
-      if (!name || !user || !pass) return alert('Nhập đủ Tên, Tên đăng nhập, Mật khẩu.');
-      const p = normalizeProfiles();
-      if (p[user]) return alert('Tên đăng nhập đã tồn tại.');
-      p[user] = { name, passwordHash: await sha256(`${user}:${pass}`), status: 'active' };
-      setProfiles(p);
-      currentUser = user;
-      localStorage.setItem(SESSION_KEY, user);
-      store = loadStoreForCurrentUser();
-      saveStore();
-      regName.value = regUser.value = regPass.value = '';
-      renderAuthStatus();
-      render();
-      alert('Đã tạo hồ sơ.');
-    }
-
-    async function loginProfile() {
-      const user = loginUser.value.trim().toLowerCase(), pass = loginPass.value;
-      const p = normalizeProfiles(), acc = p[user];
-      if (!acc) return alert('Không tìm thấy tài khoản.');
-      if (acc.status === 'locked') return alert('Tài khoản đang bị khóa.');
-      const h = await sha256(`${user}:${pass}`);
-      if (acc.passwordHash !== h && acc.pass !== pass) return alert('Sai tên đăng nhập hoặc mật khẩu.');
-      currentUser = user;
-      localStorage.setItem(SESSION_KEY, user);
-      store = loadStoreForCurrentUser();
-      renderAuthStatus();
-      render();
-      toggleDrawer(false);
-    }
-
-    function logoutProfile() {
-      currentUser = '';
-      localStorage.removeItem(SESSION_KEY);
-      store = loadStoreForCurrentUser();
-      renderAuthStatus();
-      render();
+      renderAvatar();
     }
 
     function exportAccountJson() {
-      const p = normalizeProfiles(), acc = currentUser ? p[currentUser] : null;
       const payload = {
-        app: 'MASTERMONEY', exportedAt: new Date().toISOString(),
-        auth: {
-          loggedIn: Boolean(currentUser), username: currentUser || '',
-          displayName: acc?.name || '', status: currentUser ? (acc?.status || 'active') : 'logged_out',
-          passwordHash: acc?.passwordHash || ''
-        },
+        app: 'MASTERMONEY',
+        exportedAt: new Date().toISOString(),
+        profile: FIXED_PROFILE,
+        avatar: localStorage.getItem(AVATAR_KEY) || '',
         store
       };
       const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
       const a = document.createElement('a');
-      a.href = url; a.download = `mastermoney_${currentUser || 'guest'}.json`;
-      a.click(); URL.revokeObjectURL(url);
+      a.href = url;
+      a.download = 'mastermoney_tranlinh_2812.json';
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     async function importAccountJson(e) {
-      const f = e.target.files?.[0]; if (!f) return;
+      const f = e.target.files?.[0];
+      if (!f) return;
       try {
         const data = JSON.parse(await f.text());
         if (!data?.store) return alert('File JSON không hợp lệ.');
-        const p = normalizeProfiles(), auth = data.auth || {};
-        if (auth.username) {
-          const u = String(auth.username).toLowerCase();
-          p[u] = { name: auth.displayName || u, passwordHash: auth.passwordHash || p[u]?.passwordHash || '', status: auth.status === 'locked' ? 'locked' : 'active' };
-          setProfiles(p);
-          localStorage.setItem(`mastermoney_v2_${u}`, JSON.stringify(data.store));
-          if (auth.loggedIn && p[u].status !== 'locked') { currentUser = u; localStorage.setItem(SESSION_KEY, u); }
-        } else {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(data.store));
+        const def = makeDefaultStore();
+        store = {
+          wallets: { ...def.wallets, ...(data.store.wallets || {}) },
+          txByBank: { ...def.txByBank, ...(data.store.txByBank || {}) }
+        };
+        BANKS.forEach(b => recalcWallet(b.walletId));
+        saveStore();
+        if (typeof data.avatar === 'string') {
+          if (data.avatar) localStorage.setItem(AVATAR_KEY, data.avatar);
+          else localStorage.removeItem(AVATAR_KEY);
         }
-        store = loadStoreForCurrentUser();
-        renderAuthStatus();
+        renderAvatar();
         render();
-        alert('Đã nhập JSON.');
+        alert('Đã nhập dữ liệu.');
       } catch {
         alert('Không đọc được file JSON.');
       } finally {
@@ -800,7 +791,7 @@
       }
     }
 
-    renderAuthStatus();
+    renderAvatar();
     render();
   </script>
 </body>
