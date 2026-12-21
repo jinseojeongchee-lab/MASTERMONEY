@@ -98,7 +98,16 @@
       background: #0b1628; color: #fff; border: none; border-radius: 999px;
       padding: 13px 40px; font-size: 15px; font-weight: 800; cursor: pointer;
       min-width: 200px;
-    }
+    }.menu-btn { position: fixed; top: 12px; left: 12px; z-index: 998; width: 40px; height: 40px; border: 0; border-radius: 10px; background: #0b1628; color: #fff; font-size: 20px; font-weight: 700; cursor: pointer; }
+.drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; z-index: 999; }
+.drawer-backdrop.open { display: block; }
+.drawer { position: fixed; top: 0; left: 0; width: 300px; max-width: 88vw; height: 100%; background: #fff; color: #0f172a; padding: 16px; box-shadow: 2px 0 16px rgba(0,0,0,.18); overflow-y: auto; }
+.drawer h3, .drawer h4 { margin: 8px 0; }
+.drawer input { width: 100%; box-sizing: border-box; padding: 8px 10px; margin: 5px 0; border: 1px solid #cbd5e1; border-radius: 8px; }
+.drawer button { width: 100%; padding: 9px; margin-top: 6px; border: 0; border-radius: 8px; background: #0b1628; color: #fff; font-weight: 700; cursor: pointer; }
+.drawer button.secondary { background: #e2e8f0; color: #0f172a; }
+.auth-box { padding: 10px; border-radius: 8px; background: #f1f5f9; font-size: 13px; line-height: 1.45; }
+
   </style>
 </head>
 <body>
@@ -439,6 +448,102 @@
     }
 
     render();
+    const PROFILE_KEY = 'mastermoney_profiles_v1';
+const SESSION_KEY = 'mastermoney_active_user_v1';
+let currentUser = localStorage.getItem(SESSION_KEY) || '';
+function activeStorageKey() { return currentUser ? `mastermoney_v2_${currentUser}` : STORAGE_KEY; }
+function getProfiles() { try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}'); } catch { return {}; } }
+function setProfiles(p) { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); }
+async function sha256(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+function normalizeProfiles() {
+  const r = getProfiles(); let ch = false;
+  for (const [u, v] of Object.entries(r)) {
+    if (typeof v === 'string') { r[u] = { name: u, passwordHash: v, status: 'active' }; ch = true; }
+    else if (v && !v.status) { v.status = 'active'; ch = true; }
+  }
+  if (ch) setProfiles(r); return r;
+}
+function saveStore() { localStorage.setItem(activeStorageKey(), JSON.stringify(store)); }
+function toggleDrawer(o) { document.getElementById('drawerBackdrop').classList.toggle('open', o); renderAuthStatus(); }
+function renderAuthStatus() {
+  const p = normalizeProfiles(), el = document.getElementById('authStatus');
+  if (!el) return;
+  if (!currentUser) { el.textContent = 'Trạng thái: Chưa đăng nhập (Khách)'; return; }
+  const acc = p[currentUser] || { name: currentUser, status: 'active' };
+  el.textContent = `Trạng thái: ${acc.status === 'locked' ? 'Bị khóa' : 'Đã đăng nhập'} | Tên: ${acc.name} (@${currentUser})`;
+}
+async function createProfile() {
+  const name = regName.value.trim(), user = regUser.value.trim().toLowerCase(), pass = regPass.value;
+  if (!name || !user || !pass) return alert('Nhập đủ Tên, Tên đăng nhập, Mật khẩu.');
+  const p = normalizeProfiles(); if (p[user]) return alert('Tên đăng nhập đã tồn tại.');
+  p[user] = { name, passwordHash: await sha256(`${user}:${pass}`), status: 'active' };
+  setProfiles(p); currentUser = user; localStorage.setItem(SESSION_KEY, user); saveStore();
+  regName.value = regUser.value = regPass.value = ''; renderAuthStatus(); alert('Đã tạo hồ sơ.');
+}
+async function loginProfile() {
+  const user = loginUser.value.trim().toLowerCase(), pass = loginPass.value, p = normalizeProfiles(), acc = p[user];
+  if (!acc) return alert('Không tìm thấy tài khoản.');
+  if (acc.status === 'locked') return alert('Tài khoản đang bị khóa.');
+  const h = await sha256(`${user}:${pass}`);
+  if (acc.passwordHash !== h && acc.pass !== pass) return alert('Sai tên đăng nhập hoặc mật khẩu.');
+  currentUser = user; localStorage.setItem(SESSION_KEY, user);
+  const s = localStorage.getItem(activeStorageKey());
+  store = s ? JSON.parse(s) : JSON.parse(JSON.stringify(defaultStore));
+  saveStore(); if (typeof render === 'function') render(); renderAuthStatus();
+}
+function logoutProfile() {
+  currentUser = ''; localStorage.removeItem(SESSION_KEY);
+  const s = localStorage.getItem(STORAGE_KEY);
+  store = s ? JSON.parse(s) : JSON.parse(JSON.stringify(defaultStore));
+  if (typeof render === 'function') render(); renderAuthStatus();
+}
+function exportAccountJson() {
+  const p = normalizeProfiles(), acc = currentUser ? p[currentUser] : null;
+  const payload = {
+    app: 'MASTERMONEY', exportedAt: new Date().toISOString(),
+    auth: { loggedIn: Boolean(currentUser), username: currentUser || '', displayName: acc?.name || '', status: currentUser ? (acc?.status || 'active') : 'logged_out', passwordHash: acc?.passwordHash || '' },
+    store
+  };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+  const a = document.createElement('a'); a.href = url; a.download = `mastermoney_${currentUser || 'guest'}.json`; a.click(); URL.revokeObjectURL(url);
+}
+async function importAccountJson(e) {
+  const f = e.target.files?.[0]; if (!f) return;
+  try {
+    const data = JSON.parse(await f.text()); if (!data?.store) return alert('File JSON không hợp lệ.');
+    const p = normalizeProfiles(), auth = data.auth || {};
+    if (auth.username) {
+      const u = String(auth.username).toLowerCase();
+      p[u] = { name: auth.displayName || u, passwordHash: auth.passwordHash || p[u]?.passwordHash || '', status: auth.status === 'locked' ? 'locked' : 'active' };
+      setProfiles(p); localStorage.setItem(`mastermoney_v2_${u}`, JSON.stringify(data.store));
+      if (auth.loggedIn && p[u].status !== 'locked') { currentUser = u; localStorage.setItem(SESSION_KEY, u); }
+    } else localStorage.setItem(STORAGE_KEY, JSON.stringify(data.store));
+    store = data.store; if (typeof render === 'function') render(); renderAuthStatus(); alert('Đã nhập JSON.');
+  } catch { alert('Không đọc được file JSON.'); } finally { e.target.value = ''; }
+}
+(function initAuthOnLoad() {
+  if (currentUser) { const s = localStorage.getItem(activeStorageKey()); if (s) { store = JSON.parse(s); if (typeof render === 'function') render(); } }
+  renderAuthStatus();
+})();
+
   </script>
+  <button id="btnMenu" class="menu-btn" type="button" onclick="toggleDrawer(true)">☰</button>
+<div id="drawerBackdrop" class="drawer-backdrop" onclick="if(event.target===this)toggleDrawer(false)">
+  <div class="drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;"><h3>Tài khoản</h3><button type="button" class="secondary" style="width:auto;padding:6px 10px;margin:0;" onclick="toggleDrawer(false)">Đóng</button></div>
+    <div id="authStatus" class="auth-box">Trạng thái: Chưa đăng nhập (Khách)</div>
+    <hr><h4>Tạo hồ sơ mới</h4>
+    <input id="regName" placeholder="Tên hiển thị"><input id="regUser" placeholder="Tên đăng nhập"><input id="regPass" type="password" placeholder="Mật khẩu">
+    <button type="button" onclick="createProfile()">Tạo hồ sơ &amp; đăng nhập</button>
+    <hr><h4>Đăng nhập</h4>
+    <input id="loginUser" placeholder="Tên đăng nhập"><input id="loginPass" type="password" placeholder="Mật khẩu">
+    <button type="button" onclick="loginProfile()">Đăng nhập</button>
+    <button type="button" class="secondary" onclick="logoutProfile()">Đăng xuất</button>
+    <hr><h4>Sao lưu / Chuyển máy (JSON)</h4>
+    <button type="button" onclick="exportAccountJson()">Xuất JSON (kèm acc &amp; trạng thái)</button>
+    <input id="importJsonFile" type="file" accept="application/json,.json" onchange="importAccountJson(event)">
+  </div>
+</div>
+
 </body>
 </html>
