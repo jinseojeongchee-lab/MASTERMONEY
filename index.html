@@ -7,7 +7,19 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: #f4f6f9; color: #111827; padding: 16px; max-width: 480px; margin: 0 auto; }
-    .header { background: #3f51b5; color: #fff; padding: 14px 16px; border-radius: 14px; font-weight: 700; font-size: 20px; margin-bottom: 14px; }
+
+    .header {
+      background: #3f51b5; color: #fff; padding: 12px 14px; border-radius: 14px;
+      font-weight: 700; font-size: 19px; margin-bottom: 14px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .menu-btn {
+      width: 36px; height: 36px; border: 0; border-radius: 10px;
+      background: rgba(255,255,255,0.18); color: #fff; font-size: 19px;
+      font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      flex: 0 0 auto;
+    }
+
     .greet { margin-bottom: 12px; }
     .greet h1 { font-size: 24px; font-weight: 800; }
     .greet p { color: #4b5563; font-size: 14px; margin-top: 2px; }
@@ -25,9 +37,9 @@
     }
 
     .card { background: #0b1628; color: #fff; border-radius: 18px; padding: 20px; margin-bottom: 16px; }
-    .card-top { display: flex; justify-content: space-between; align-items: center; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .card .label { font-size: 13px; color: #9ca3af; }
-    .card .acct-badge { font-size: 11px; background: rgba(255,255,255,0.12); color: #e5e7eb; padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+    .card .acct-badge { font-size: 11px; background: rgba(255,255,255,0.12); color: #e5e7eb; padding: 4px 10px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
     .card .balance { font-size: 34px; font-weight: 800; margin: 8px 0 14px; word-break: break-word; }
     .stats { display: flex; gap: 16px; font-size: 13px; color: #d1d5db; flex-wrap: wrap; }
     .stats .in { color: #34d399; font-weight: 600; }
@@ -41,7 +53,12 @@
     .history h2 { font-size: 16px; font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
     .history h2 span { font-size: 12px; font-weight: 600; color: #6b7280; }
     .empty { color: #6b7280; font-size: 14px; background: #fff; padding: 14px; border-radius: 12px; border: 1px solid #e5e7eb; }
-    .item { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; background: #fff; padding: 12px 14px; border-radius: 12px; border: 1px solid #e5e7eb; margin-bottom: 8px; }
+    .item {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      background: #fff; padding: 12px 14px; border-radius: 12px; border: 1px solid #e5e7eb;
+      margin-bottom: 8px; cursor: pointer;
+    }
+    .item:active { background: #f8fafc; }
     .item .note { font-size: 14px; font-weight: 700; color: #111827; }
     .item .sub { font-size: 12px; color: #4b5563; margin-top: 2px; }
     .item .time { font-size: 11px; color: #9ca3af; margin-top: 3px; }
@@ -98,37 +115,45 @@
       background: #0b1628; color: #fff; border: none; border-radius: 999px;
       padding: 13px 40px; font-size: 15px; font-weight: 800; cursor: pointer;
       min-width: 200px;
-    }.menu-btn { position: fixed; top: 12px; left: 12px; z-index: 998; width: 40px; height: 40px; border: 0; border-radius: 10px; background: #0b1628; color: #fff; font-size: 20px; font-weight: 700; cursor: pointer; }
-.drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; z-index: 999; }
-.drawer-backdrop.open { display: block; }
-.drawer { position: fixed; top: 0; left: 0; width: 300px; max-width: 88vw; height: 100%; background: #fff; color: #0f172a; padding: 16px; box-shadow: 2px 0 16px rgba(0,0,0,.18); overflow-y: auto; }
-.drawer h3, .drawer h4 { margin: 8px 0; }
-.drawer input { width: 100%; box-sizing: border-box; padding: 8px 10px; margin: 5px 0; border: 1px solid #cbd5e1; border-radius: 8px; }
-.drawer button { width: 100%; padding: 9px; margin-top: 6px; border: 0; border-radius: 8px; background: #0b1628; color: #fff; font-weight: 700; cursor: pointer; }
-.drawer button.secondary { background: #e2e8f0; color: #0f172a; }
-.auth-box { padding: 10px; border-radius: 8px; background: #f1f5f9; font-size: 13px; line-height: 1.45; }
-.tx-item { cursor: pointer; }
-.bill-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1200; }
-.bill-backdrop.open { display: flex; }
-.bill-card { width: 100%; max-width: 390px; background: #fff; color: #0f172a; border-radius: 18px; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,.28); }
-.bill-head { text-align: center; border-bottom: 1px dashed #cbd5e1; padding-bottom: 12px; margin-bottom: 12px; }
-.bill-amt { font-size: 26px; font-weight: 800; margin: 6px 0; }
-.bill-row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 6px 0; border-bottom: 1px solid #f1f5f9; }
-.bill-row span:first-child { color: #64748b; }
-.bill-row span:last-child { font-weight: 600; text-align: right; }
-.bill-actions { display: flex; gap: 8px; margin-top: 14px; }
-.bill-actions button { flex: 1; padding: 10px; border: 0; border-radius: 10px; font-weight: 700; cursor: pointer; }
-.bill-copy { background: #0b1628; color: #fff; }
-.bill-close { background: #e2e8f0; color: #0f172a; }
+    }
 
+    /* Drawer */
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; z-index: 999; }
+    .drawer-backdrop.open { display: block; }
+    .drawer { position: fixed; top: 0; left: 0; width: 300px; max-width: 88vw; height: 100%; background: #fff; color: #0f172a; padding: 16px; box-shadow: 2px 0 16px rgba(0,0,0,.18); overflow-y: auto; }
+    .drawer h3, .drawer h4 { margin: 10px 0 6px; }
+    .drawer hr { border: 0; border-top: 1px solid #e5e7eb; margin: 12px 0; }
+    .drawer input { width: 100%; padding: 8px 10px; margin: 5px 0; border: 1px solid #cbd5e1; border-radius: 8px; }
+    .drawer button { width: 100%; padding: 9px; margin-top: 6px; border: 0; border-radius: 8px; background: #0b1628; color: #fff; font-weight: 700; cursor: pointer; }
+    .drawer button.secondary { background: #e2e8f0; color: #0f172a; }
+    .auth-box { padding: 10px; border-radius: 8px; background: #f1f5f9; font-size: 13px; line-height: 1.45; }
+
+    /* Bill Modal */
+    .bill-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1200; }
+    .bill-backdrop.open { display: flex; }
+    .bill-card { width: 100%; max-width: 390px; max-height: 90vh; overflow-y: auto; background: #fff; color: #0f172a; border-radius: 18px; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,.28); }
+    .bill-head { text-align: center; border-bottom: 1px dashed #cbd5e1; padding-bottom: 12px; margin-bottom: 12px; }
+    .bill-amt { font-size: 26px; font-weight: 800; margin: 6px 0; }
+    .bill-row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 6px 0; border-bottom: 1px solid #f1f5f9; }
+    .bill-row span:first-child { color: #64748b; }
+    .bill-row span:last-child { font-weight: 600; text-align: right; }
+    .bill-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .bill-actions button { flex: 1 1 45%; padding: 10px; border: 0; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    .bill-copy { background: #0b1628; color: #fff; }
+    .bill-edit { background: #2563eb; color: #fff; }
+    .bill-del { background: #dc2626; color: #fff; }
+    .bill-close { background: #e2e8f0; color: #0f172a; }
   </style>
 </head>
 <body>
-  <div class="header">MASTERMONEY</div>
+  <div class="header">
+    <button id="btnMenu" class="menu-btn" type="button" onclick="toggleDrawer(true)">☰</button>
+    <span>MASTERMONEY</span>
+  </div>
 
   <div class="greet">
-    <h1>MASTERMONEY</h1>
-    <p>Xin chào, Tran Ha Linh!</p>
+    <h1 id="greetTitle">MASTERMONEY</h1>
+    <p id="greetSub">Xin chào, Tran Ha Linh!</p>
   </div>
 
   <div class="banks" id="bankTabs"></div>
@@ -136,7 +161,7 @@
   <div class="card">
     <div class="card-top">
       <div class="label" id="cardLabel">Tổng số dư</div>
-      <div class="acct-badge" id="acctBadge">MB • 20121228</div>
+      <div class="acct-badge" id="acctBadge">MB • 20121228 • VND</div>
     </div>
     <div class="balance" id="balance">0đ</div>
     <div class="stats">
@@ -146,8 +171,8 @@
   </div>
 
   <div class="actions">
-    <button class="btn btn-in" onclick="openModal('in')">+ NHẬN TIỀN</button>
-    <button class="btn btn-out" onclick="openModal('out')">- CHUYỂN TIỀN</button>
+    <button class="btn btn-in" type="button" onclick="openModal('in')">+ NHẬN TIỀN</button>
+    <button class="btn btn-out" type="button" onclick="openModal('out')">- CHUYỂN TIỀN</button>
   </div>
 
   <div class="history">
@@ -160,13 +185,13 @@
     <div class="modal">
       <div class="modal-header">
         <h3 id="modalTitle">CHUYỂN TIỀN</h3>
-        <button class="close-btn" onclick="closeModal()">×</button>
+        <button class="close-btn" type="button" onclick="closeModal()">×</button>
       </div>
 
       <div class="amount-box">
         <div class="amount-row">
           <input type="text" inputmode="numeric" id="amountInput" class="amount-input" placeholder="1.000.000" oninput="onAmountInput()" />
-          <select id="currencySelect" class="currency-select" onchange="updateFxPreview()">
+          <select id="currencySelect" class="currency-select" onchange="onCurrencyChange()">
             <option value="VND">VND</option>
             <option value="USD">USD</option>
             <option value="JPY">JPY</option>
@@ -179,7 +204,6 @@
 
       <div class="suggestions" id="suggestions"></div>
 
-      <!-- 1. Tài khoản nguồn -->
       <div class="section-box">
         <div class="section-title">1. Tài khoản nguồn</div>
         <div class="field">
@@ -196,7 +220,6 @@
         </div>
       </div>
 
-      <!-- 2. Tài khoản thụ hưởng -->
       <div class="section-box">
         <div class="section-title">2. Tài khoản thụ hưởng</div>
         <div class="field">
@@ -213,36 +236,98 @@
         </div>
       </div>
 
+      <div class="field" style="margin-bottom:12px;">
+        <label for="txCustomTime">Ngày giờ giao dịch</label>
+        <input id="txCustomTime" type="datetime-local" />
+      </div>
+
       <div class="submit-wrap">
-        <button class="btn-submit" onclick="submitTx()">CHUYỂN TIỀN</button>
+        <button class="btn-submit" id="btnSubmitTx" type="button" onclick="submitTx()">CHUYỂN TIỀN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drawer Tài khoản -->
+  <div id="drawerBackdrop" class="drawer-backdrop" onclick="if(event.target===this)toggleDrawer(false)">
+    <div class="drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>Tài khoản</h3>
+        <button type="button" class="secondary" style="width:auto;padding:6px 10px;margin:0;" onclick="toggleDrawer(false)">Đóng</button>
+      </div>
+      <div id="authStatus" class="auth-box">Trạng thái: Chưa đăng nhập (Khách)</div>
+      <hr>
+      <h4>Tạo hồ sơ mới</h4>
+      <input id="regName" placeholder="Tên hiển thị">
+      <input id="regUser" placeholder="Tên đăng nhập">
+      <input id="regPass" type="password" placeholder="Mật khẩu">
+      <button type="button" onclick="createProfile()">Tạo hồ sơ &amp; đăng nhập</button>
+      <hr>
+      <h4>Đăng nhập</h4>
+      <input id="loginUser" placeholder="Tên đăng nhập">
+      <input id="loginPass" type="password" placeholder="Mật khẩu">
+      <button type="button" onclick="loginProfile()">Đăng nhập</button>
+      <button type="button" class="secondary" onclick="logoutProfile()">Đăng xuất</button>
+      <hr>
+      <h4>Sao lưu / Chuyển máy (JSON)</h4>
+      <button type="button" onclick="exportAccountJson()">Xuất JSON (kèm acc &amp; trạng thái)</button>
+      <input id="importJsonFile" type="file" accept="application/json,.json" onchange="importAccountJson(event)">
+    </div>
+  </div>
+
+  <!-- Modal Bill chi tiết -->
+  <div id="billBackdrop" class="bill-backdrop" onclick="if(event.target===this)closeBillModal()">
+    <div class="bill-card">
+      <div class="bill-head">
+        <div id="billBank" style="font-size:12px;font-weight:700;color:#475569;">MASTERMONEY</div>
+        <div id="billAmt" class="bill-amt">0đ</div>
+        <div id="billTitle" style="font-size:13px;color:#334155;">Biên lai giao dịch</div>
+      </div>
+      <div id="billRows"></div>
+      <div class="bill-actions">
+        <button type="button" class="bill-copy" onclick="copyBillText()">Copy bill</button>
+        <button type="button" class="bill-edit" onclick="toggleEditBill(true)">Sửa</button>
+        <button type="button" class="bill-del" onclick="deleteCurrentBill()">Xóa</button>
+        <button type="button" class="bill-close" onclick="closeBillModal()">Đóng</button>
+      </div>
+      <div id="billEditBox" style="display:none;margin-top:12px;padding-top:12px;border-top:1px dashed #cbd5e1;">
+        <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Chỉnh sửa giao dịch</div>
+        <select id="editTxType" style="width:100%;padding:7px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:8px;">
+          <option value="in">Nhận tiền (+)</option>
+          <option value="out">Chuyển tiền (-)</option>
+        </select>
+        <input id="editTxAmount" type="number" step="any" placeholder="Số tiền (VND)" style="width:100%;padding:7px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:8px;">
+        <input id="editTxTitle" placeholder="Tiêu đề / Người nhận-gửi" style="width:100%;padding:7px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:8px;">
+        <input id="editTxDetail" placeholder="Chi tiết tài khoản" style="width:100%;padding:7px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:8px;">
+        <input id="editTxTime" type="datetime-local" style="width:100%;padding:7px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:8px;">
+        <div style="display:flex;gap:8px;">
+          <button type="button" style="flex:1;padding:9px;border:0;border-radius:8px;background:#16a34a;color:#fff;font-weight:700;cursor:pointer;" onclick="saveEditedBill()">Lưu sửa</button>
+          <button type="button" style="flex:1;padding:9px;border:0;border-radius:8px;background:#e2e8f0;color:#0f172a;font-weight:700;cursor:pointer;" onclick="toggleEditBill(false)">Hủy</button>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
     const USER_NAME = 'Tran Ha Linh';
+    const STORAGE_KEY = 'mastermoney_v2';
+    const PROFILE_KEY = 'mastermoney_profiles_v1';
+    const SESSION_KEY = 'mastermoney_active_user_v1';
 
-    // Tỉ giá quy đổi ước tính sang VND (dùng để chuyển đổi đa tiền tệ tự động)
-    const RATE_TO_VND = {
-      VND: 1,
-      USD: 25400,
-      JPY: 165,
-      CNY: 3500,
-      RUB: 260
+    const RATE_TO_VND = { VND: 1, USD: 25400, JPY: 165, CNY: 3500, RUB: 260 };
+    const DEFAULT_CURRENCY_BY_BANK = {
+      MB: 'VND', VISA: 'VND', PayPal: 'USD', SMBC: 'JPY', 'Alipay+': 'CNY', Sberbank: 'RUB'
     };
 
-    // Cấu hình các ngân hàng / ví (MB và VISA dùng chung walletId: 'MB_VISA')
     const BANKS = [
-      { id: 'MB',       label: 'MB',       walletId: 'MB_VISA', account: '20121228',                  accLabel: 'Số tài khoản' },
-      { id: 'VISA',     label: 'VISA',     walletId: 'MB_VISA', account: '4828 1220 1346 6980',                  accLabel: 'Số tài khoản' },
-      { id: 'SMBC',     label: 'SMBC',     walletId: 'SMBC',    account: '0282012',                   accLabel: 'Số tài khoản' },
-      { id: 'Alipay+',  label: 'Alipay+',  walletId: 'Alipay+', account: '84384669860',               accLabel: 'Số tài khoản' },
-      { id: 'PayPal',   label: 'PayPal',   walletId: 'PayPal',  account: 'tranlinhzouk@gmail.com',    accLabel: 'Email' },
-      { id: 'Sberbank', label: 'Sberbank', walletId: 'Sberbank',account: '4081781028122012384669860', accLabel: 'Số tài khoản' }
+      { id: 'MB',       label: 'MB',       walletId: 'MB_VISA',  account: '20121228',                  accLabel: 'Số tài khoản' },
+      { id: 'VISA',     label: 'VISA',     walletId: 'MB_VISA',  account: '4828 1220 1346 6980',       accLabel: 'Số tài khoản' },
+      { id: 'PayPal',   label: 'PayPal',   walletId: 'PayPal',   account: 'tranlinhzouk@gmail.com',    accLabel: 'Email' },
+      { id: 'SMBC',     label: 'SMBC',     walletId: 'SMBC',     account: '0282012',                   accLabel: 'Số tài khoản' },
+      { id: 'Alipay+',  label: 'Alipay+',  walletId: 'Alipay+',  account: '84384669860',               accLabel: 'Số tài khoản' },
+      { id: 'Sberbank', label: 'Sberbank', walletId: 'Sberbank', account: '4081781028122012384669860', accLabel: 'Số tài khoản' }
     ];
 
-    const STORAGE_KEY = 'mastermoney_v2';
-    const defaultStore = {
+    const makeDefaultStore = () => ({
       wallets: {
         MB_VISA:  { in: 0, out: 0 },
         SMBC:     { in: 0, out: 0 },
@@ -250,27 +335,49 @@
         PayPal:   { in: 0, out: 0 },
         Sberbank: { in: 0, out: 0 }
       },
-      txByBank: {
-        MB: [], VISA: [], SMBC: [], 'Alipay+': [], PayPal: [], Sberbank: []
+      txByBank: { MB: [], VISA: [], SMBC: [], 'Alipay+': [], PayPal: [], Sberbank: [] }
+    });
+
+    let currentUser = localStorage.getItem(SESSION_KEY) || '';
+    function activeStorageKey() { return currentUser ? `mastermoney_v2_${currentUser}` : STORAGE_KEY; }
+
+    function loadStoreForCurrentUser() {
+      try {
+        const raw = localStorage.getItem(activeStorageKey());
+        const parsed = raw ? JSON.parse(raw) : makeDefaultStore();
+        const def = makeDefaultStore();
+        return {
+          wallets: { ...def.wallets, ...(parsed.wallets || {}) },
+          txByBank: { ...def.txByBank, ...(parsed.txByBank || {}) }
+        };
+      } catch {
+        return makeDefaultStore();
       }
-    };
+    }
 
-    let store = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultStore;
+    let store = loadStoreForCurrentUser();
     let activeBankId = 'MB';
-    let currentModalType = 'out'; // 'out' = chuyển tiền, 'in' = nhận tiền
+    let currentModalType = 'out';
+    let lastBillText = '';
+    let activeBillRef = null;
 
-    const getBank = id => BANKS.find(b => b.id === id);
-    const fmtNum = n => Math.round(n).toLocaleString('vi-VN');
+    const getBank = id => BANKS.find(b => b.id === id) || BANKS[0];
+    const fmtNum = n => Math.round(Number(n) || 0).toLocaleString('vi-VN');
     const fmtVND = n => fmtNum(n) + 'đ';
 
     function saveStore() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      localStorage.setItem(activeStorageKey(), JSON.stringify(store));
+    }
+
+    function toDateTimeLocalValue(d = new Date()) {
+      const p = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
     }
 
     function renderTabs() {
       const container = document.getElementById('bankTabs');
       container.innerHTML = BANKS.map(b => `
-        <button class="bank ${b.id === activeBankId ? 'active' : ''}" onclick="selectBank('${b.id}')">
+        <button type="button" class="bank ${b.id === activeBankId ? 'active' : ''}" onclick="selectBank('${b.id}')">
           ${b.label}
         </button>
       `).join('');
@@ -284,14 +391,19 @@
     function render() {
       renderTabs();
       const bank = getBank(activeBankId);
-      const wallet = store.wallets[bank.walletId];
+      const wallet = store.wallets[bank.walletId] || { in: 0, out: 0 };
+      const cur = DEFAULT_CURRENCY_BY_BANK[bank.id] || 'VND';
+
+      const profiles = normalizeProfiles();
+      const acc = currentUser ? profiles[currentUser] : null;
+      document.getElementById('greetSub').textContent = `Xin chào, ${acc?.name || USER_NAME}!`;
 
       document.getElementById('cardLabel').textContent =
         bank.walletId === 'MB_VISA' ? 'Tổng số dư (MB & VISA)' : `Tổng số dư (${bank.label})`;
-      document.getElementById('acctBadge').textContent = `${bank.label} • ${bank.account}`;
-      document.getElementById('balance').textContent = fmtVND(wallet.in - wallet.out);
-      document.getElementById('totalIn').textContent = fmtVND(wallet.in);
-      document.getElementById('totalOut').textContent = fmtVND(wallet.out);
+      document.getElementById('acctBadge').textContent = `${bank.label} • ${bank.account} • ${cur}`;
+      document.getElementById('balance').textContent = fmtVND((wallet.in || 0) - (wallet.out || 0));
+      document.getElementById('totalIn').textContent = fmtVND(wallet.in || 0);
+      document.getElementById('totalOut').textContent = fmtVND(wallet.out || 0);
       document.getElementById('historyBankLabel').textContent = bank.label;
 
       const list = document.getElementById('list');
@@ -300,8 +412,8 @@
         list.innerHTML = `<div class="empty">Chưa có giao dịch nào ở ${bank.label}!</div>`;
         return;
       }
-      list.innerHTML = txs.map(t => `
-        <div class="item">
+      list.innerHTML = txs.map((t, idx) => `
+        <div class="item tx-item" data-tx-index="${idx}" onclick="openBillByIndex(${idx})">
           <div>
             <div class="note">${t.title}</div>
             <div class="sub">${t.detail}</div>
@@ -309,7 +421,7 @@
           </div>
           <div class="amt ${t.type}">
             ${t.type === 'in' ? '+' : '-'}${fmtVND(t.amountVND)}
-            ${t.currency !== 'VND' ? `<div style="font-size:11px;color:#6b7280;text-align:right;">(${fmtNum(t.rawAmount)} ${t.currency})</div>` : ''}
+            ${t.currency && t.currency !== 'VND' ? `<div style="font-size:11px;color:#6b7280;text-align:right;">(${fmtNum(t.rawAmount)} ${t.currency})</div>` : ''}
           </div>
         </div>
       `).join('');
@@ -318,17 +430,21 @@
     function openModal(type) {
       currentModalType = type;
       const bank = getBank(activeBankId);
-      document.getElementById('modalTitle').textContent = type === 'out' ? 'CHUYỂN TIỀN' : 'NHẬN TIỀN';
+      const isOut = type === 'out';
+      document.getElementById('modalTitle').textContent = isOut ? 'CHUYỂN TIỀN' : 'NHẬN TIỀN';
+      document.getElementById('btnSubmitTx').textContent = isOut ? 'CHUYỂN TIỀN' : 'NHẬN TIỀN';
 
-      // Reset ô nhập tiền
+      const sel = document.getElementById('currencySelect');
+      sel.value = DEFAULT_CURRENCY_BY_BANK[bank.id] || 'VND';
+      delete sel.dataset.userPicked;
+
       document.getElementById('amountInput').value = '';
-      document.getElementById('currencySelect').value = 'VND';
       document.getElementById('fxPreview').textContent = '';
       document.getElementById('suggestions').innerHTML = '';
+      document.getElementById('txCustomTime').value = toDateTimeLocalValue();
 
       const srcName = document.getElementById('srcName');
       const srcBank = document.getElementById('srcBank');
-      const srcBankField = document.getElementById('srcBankField');
       const srcAcc = document.getElementById('srcAcc');
       const srcAccLabel = document.getElementById('srcAccLabel');
 
@@ -337,28 +453,22 @@
       const dstAcc = document.getElementById('dstAcc');
       const dstAccLabel = document.getElementById('dstAccLabel');
 
-      if (type === 'out') {
-        // 1. Tài khoản nguồn = User mặc định
+      if (isOut) {
         srcName.value = USER_NAME; srcName.readOnly = true;
-        srcBankField.style.display = 'block';
         srcBank.value = bank.label; srcBank.readOnly = true;
         srcAccLabel.textContent = bank.accLabel;
         srcAcc.value = bank.account; srcAcc.readOnly = true;
 
-        // 2. Tài khoản thụ hưởng = Trống tự nhập
         dstName.value = ''; dstName.readOnly = false;
         dstBank.value = ''; dstBank.readOnly = false;
         dstAccLabel.textContent = 'Số tài khoản';
         dstAcc.value = ''; dstAcc.readOnly = false;
       } else {
-        // 1. Tài khoản nguồn = Trống tự nhập
         srcName.value = ''; srcName.readOnly = false;
-        srcBankField.style.display = 'block';
         srcBank.value = ''; srcBank.readOnly = false;
         srcAccLabel.textContent = 'Số tài khoản';
         srcAcc.value = ''; srcAcc.readOnly = false;
 
-        // 2. Tài khoản thụ hưởng = User mặc định theo nút ngân hàng đang chọn
         dstName.value = USER_NAME; dstName.readOnly = true;
         dstBank.value = bank.label; dstBank.readOnly = true;
         dstAccLabel.textContent = bank.accLabel;
@@ -388,10 +498,8 @@
       const num = parseInt(digits, 10);
       document.getElementById('amountInput').value = num.toLocaleString('vi-VN');
 
-      // Tạo gợi ý nhanh dựa trên số vừa nhập (ví dụ nhập 1 -> 1.000, 10.000, 100.000, 1.000.000, 10.000.000)
       const base = parseInt(digits.slice(0, 3), 10);
-      const multipliers = [1000, 10000, 100000, 1000000, 10000000];
-      const suggs = multipliers
+      const suggs = [1000, 10000, 100000, 1000000, 10000000]
         .map(m => base * m)
         .filter(v => v >= 1000 && v <= 1000000000);
 
@@ -407,6 +515,11 @@
       updateFxPreview();
     }
 
+    function onCurrencyChange() {
+      document.getElementById('currencySelect').dataset.userPicked = '1';
+      updateFxPreview();
+    }
+
     function updateFxPreview() {
       const raw = getRawAmount();
       const cur = document.getElementById('currencySelect').value;
@@ -415,8 +528,22 @@
         fxEl.textContent = '';
         return;
       }
-      const converted = Math.round(raw * RATE_TO_VND[cur]);
-      fxEl.textContent = `Tự động quy đổi ≈ ${fmtVND(converted)} (1 ${cur} ≈ ${fmtNum(RATE_TO_VND[cur])}đ)`;
+      const converted = Math.round(raw * (RATE_TO_VND[cur] || 1));
+      fxEl.textContent = `Tự động quy đổi ≈ ${fmtVND(converted)} (1 ${cur} ≈ ${fmtNum(RATE_TO_VND[cur] || 1)}đ)`;
+    }
+
+    function recalcWallet(walletId) {
+      const wallet = store.wallets[walletId] || { in: 0, out: 0 };
+      let sumIn = 0, sumOut = 0;
+      BANKS.filter(b => b.walletId === walletId).forEach(b => {
+        (store.txByBank[b.id] || []).forEach(tx => {
+          if (tx.type === 'in') sumIn += Number(tx.amountVND || 0);
+          else sumOut += Number(tx.amountVND || 0);
+        });
+      });
+      wallet.in = sumIn;
+      wallet.out = sumOut;
+      store.wallets[walletId] = wallet;
     }
 
     function submitTx() {
@@ -426,9 +553,8 @@
         return;
       }
       const currency = document.getElementById('currencySelect').value;
-      const amountVND = Math.round(rawAmount * RATE_TO_VND[currency]);
+      const amountVND = Math.round(rawAmount * (RATE_TO_VND[currency] || 1));
       const bank = getBank(activeBankId);
-      const wallet = store.wallets[bank.walletId];
 
       const srcName = document.getElementById('srcName').value.trim() || 'Không rõ';
       const srcBank = document.getElementById('srcBank').value.trim() || 'Không rõ';
@@ -438,9 +564,11 @@
       const dstBank = document.getElementById('dstBank').value.trim() || 'Không rõ';
       const dstAcc = document.getElementById('dstAcc').value.trim() || '';
 
-      wallet[currentModalType] += amountVND;
+      const customTimeVal = document.getElementById('txCustomTime').value;
+      const timeText = customTimeVal ? new Date(customTimeVal).toLocaleString('vi-VN') : new Date().toLocaleString('vi-VN');
 
       const txItem = {
+        id: 'MM' + Date.now().toString().slice(-8),
         type: currentModalType,
         rawAmount,
         currency,
@@ -451,377 +579,229 @@
         detail: currentModalType === 'out'
           ? `Từ: ${srcAcc} → Đến: ${dstAcc || '—'}`
           : `Từ: ${srcAcc || '—'} → Đến: ${dstAcc}`,
-        time: new Date().toLocaleString('vi-VN')
+        time: timeText
       };
 
+      store.txByBank[bank.id] = store.txByBank[bank.id] || [];
       store.txByBank[bank.id].unshift(txItem);
+      recalcWallet(bank.walletId);
       saveStore();
       closeModal();
       render();
     }
 
-    render();
-    const PROFILE_KEY = 'mastermoney_profiles_v1';
-const SESSION_KEY = 'mastermoney_active_user_v1';
-let currentUser = localStorage.getItem(SESSION_KEY) || '';
-function activeStorageKey() { return currentUser ? `mastermoney_v2_${currentUser}` : STORAGE_KEY; }
-function getProfiles() { try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}'); } catch { return {}; } }
-function setProfiles(p) { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); }
-async function sha256(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
-function normalizeProfiles() {
-  const r = getProfiles(); let ch = false;
-  for (const [u, v] of Object.entries(r)) {
-    if (typeof v === 'string') { r[u] = { name: u, passwordHash: v, status: 'active' }; ch = true; }
-    else if (v && !v.status) { v.status = 'active'; ch = true; }
-  }
-  if (ch) setProfiles(r); return r;
-}
-function saveStore() { localStorage.setItem(activeStorageKey(), JSON.stringify(store)); }
-function toggleDrawer(o) { document.getElementById('drawerBackdrop').classList.toggle('open', o); renderAuthStatus(); }
-function renderAuthStatus() {
-  const p = normalizeProfiles(), el = document.getElementById('authStatus');
-  if (!el) return;
-  if (!currentUser) { el.textContent = 'Trạng thái: Chưa đăng nhập (Khách)'; return; }
-  const acc = p[currentUser] || { name: currentUser, status: 'active' };
-  el.textContent = `Trạng thái: ${acc.status === 'locked' ? 'Bị khóa' : 'Đã đăng nhập'} | Tên: ${acc.name} (@${currentUser})`;
-}
-async function createProfile() {
-  const name = regName.value.trim(), user = regUser.value.trim().toLowerCase(), pass = regPass.value;
-  if (!name || !user || !pass) return alert('Nhập đủ Tên, Tên đăng nhập, Mật khẩu.');
-  const p = normalizeProfiles(); if (p[user]) return alert('Tên đăng nhập đã tồn tại.');
-  p[user] = { name, passwordHash: await sha256(`${user}:${pass}`), status: 'active' };
-  setProfiles(p); currentUser = user; localStorage.setItem(SESSION_KEY, user); saveStore();
-  regName.value = regUser.value = regPass.value = ''; renderAuthStatus(); alert('Đã tạo hồ sơ.');
-}
-async function loginProfile() {
-  const user = loginUser.value.trim().toLowerCase(), pass = loginPass.value, p = normalizeProfiles(), acc = p[user];
-  if (!acc) return alert('Không tìm thấy tài khoản.');
-  if (acc.status === 'locked') return alert('Tài khoản đang bị khóa.');
-  const h = await sha256(`${user}:${pass}`);
-  if (acc.passwordHash !== h && acc.pass !== pass) return alert('Sai tên đăng nhập hoặc mật khẩu.');
-  currentUser = user; localStorage.setItem(SESSION_KEY, user);
-  const s = localStorage.getItem(activeStorageKey());
-  store = s ? JSON.parse(s) : JSON.parse(JSON.stringify(defaultStore));
-  saveStore(); if (typeof render === 'function') render(); renderAuthStatus();
-}
-function logoutProfile() {
-  currentUser = ''; localStorage.removeItem(SESSION_KEY);
-  const s = localStorage.getItem(STORAGE_KEY);
-  store = s ? JSON.parse(s) : JSON.parse(JSON.stringify(defaultStore));
-  if (typeof render === 'function') render(); renderAuthStatus();
-}
-function exportAccountJson() {
-  const p = normalizeProfiles(), acc = currentUser ? p[currentUser] : null;
-  const payload = {
-    app: 'MASTERMONEY', exportedAt: new Date().toISOString(),
-    auth: { loggedIn: Boolean(currentUser), username: currentUser || '', displayName: acc?.name || '', status: currentUser ? (acc?.status || 'active') : 'logged_out', passwordHash: acc?.passwordHash || '' },
-    store
-  };
-  const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
-  const a = document.createElement('a'); a.href = url; a.download = `mastermoney_${currentUser || 'guest'}.json`; a.click(); URL.revokeObjectURL(url);
-}
-async function importAccountJson(e) {
-  const f = e.target.files?.[0]; if (!f) return;
-  try {
-    const data = JSON.parse(await f.text()); if (!data?.store) return alert('File JSON không hợp lệ.');
-    const p = normalizeProfiles(), auth = data.auth || {};
-    if (auth.username) {
-      const u = String(auth.username).toLowerCase();
-      p[u] = { name: auth.displayName || u, passwordHash: auth.passwordHash || p[u]?.passwordHash || '', status: auth.status === 'locked' ? 'locked' : 'active' };
-      setProfiles(p); localStorage.setItem(`mastermoney_v2_${u}`, JSON.stringify(data.store));
-      if (auth.loggedIn && p[u].status !== 'locked') { currentUser = u; localStorage.setItem(SESSION_KEY, u); }
-    } else localStorage.setItem(STORAGE_KEY, JSON.stringify(data.store));
-    store = data.store; if (typeof render === 'function') render(); renderAuthStatus(); alert('Đã nhập JSON.');
-  } catch { alert('Không đọc được file JSON.'); } finally { e.target.value = ''; }
-}
-(function initAuthOnLoad() {
-  if (currentUser) { const s = localStorage.getItem(activeStorageKey()); if (s) { store = JSON.parse(s); if (typeof render === 'function') render(); } }
-  renderAuthStatus();
-})();
-let lastBillText = '';
-function toInputDateTimeLocal(d = new Date()) {
-  const p = n => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
-}
-function ensureTxTimeInput() {
-  const modal = document.querySelector('.modal-card, .modal, [id*="modal" i]');
-  if (!modal || document.getElementById('txCustomTime')) return;
-  const wrap = document.createElement('div');
-  wrap.style.margin = '8px 0';
-  wrap.innerHTML = '<label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px;">Ngày giờ giao dịch</label><input id="txCustomTime" type="datetime-local" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;">';
-  const submitBtn = modal.querySelector('button[type="submit"], .btn-submit, button:last-of-type');
-  if (submitBtn && submitBtn.parentNode) submitBtn.parentNode.insertBefore(wrap, submitBtn);
-  else modal.appendChild(wrap);
-}
-function openBillModal(tx, bank) {
-  const code = tx.id || ('MM' + String(Math.abs((tx.time || '').split('').reduce((a,c)=>((a<<5)-a)+c.charCodeAt(0),0))).padStart(8,'0'));
-  const sign = tx.type === 'out' ? '-' : '+';
-  const amtText = `${sign}${Number(tx.amountVND || 0).toLocaleString('vi-VN')}đ`;
-  document.getElementById('billBank').textContent = `MASTERMONEY • ${bank?.name || 'MB'}`;
-  document.getElementById('billAmt').textContent = amtText;
-  document.getElementById('billAmt').style.color = tx.type === 'out' ? '#dc2626' : '#16a34a';
-  document.getElementById('billTitle').textContent = tx.title || (tx.type === 'out' ? 'Chuyển tiền' : 'Nhận tiền');
-  const rows = [
-    ['Mã bill', code],
-    ['Loại GD', tx.type === 'out' ? 'Chuyển tiền' : 'Nhận tiền'],
-    ['Chi tiết', tx.detail || '-'],
-    ['Nguyên tệ', tx.rawAmount ? `${tx.rawAmount} ${tx.currency || 'VND'}` : amtText],
-    ['Thời gian', tx.time || new Date().toLocaleString('vi-VN')]
-  ];
-  document.getElementById('billRows').innerHTML = rows.map(([k,v]) => `<div class="bill-row"><span>${k}</span><span>${v}</span></div>`).join('');
-  lastBillText = `MASTERMONEY (${bank?.name || 'MB'})\n${tx.title || ''}: ${amtText}\n` + rows.map(([k,v]) => `${k}: ${v}`).join('\n');
-  document.getElementById('billBackdrop').classList.add('open');
-}
-function closeBillModal() { document.getElementById('billBackdrop')?.classList.remove('open'); }
-function copyBillText() { navigator.clipboard?.writeText(lastBillText).then(() => alert('Đã copy bill.')).catch(() => alert('Không copy tự động được.')); }
-(function hookBillAndTime() {
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('button');
-    if (btn && /nhận tiền|chuyển tiền/i.test(btn.textContent || '')) {
-      setTimeout(() => { ensureTxTimeInput(); const inp = document.getElementById('txCustomTime'); if (inp && !inp.value) inp.value = toInputDateTimeLocal(); }, 50);
+    /* Bill modal & CRUD */
+    function openBillByIndex(idx) {
+      const bank = getBank(activeBankId);
+      const tx = (store.txByBank[bank.id] || [])[idx];
+      if (!tx) return;
+      openBillModal(tx, bank, { bankId: bank.id, index: idx });
     }
-    const item = e.target.closest('.tx-item, .history-item, [data-tx-index]');
-    if (item && typeof store !== 'undefined') {
-      const bankId = (typeof activeBankId !== 'undefined' && activeBankId) || Object.keys(store.txByBank || {})[0];
-      const list = store.txByBank?.[bankId] || [];
-      const idx = Number(item.dataset.txIndex ?? [...item.parentElement.children].indexOf(item));
-      const tx = list[idx];
-      if (tx) { const bank = (typeof BANKS !== 'undefined' ? BANKS.find(b => b.id === bankId) : null) || { name: bankId }; openBillModal(tx, bank); }
+
+    function openBillModal(tx, bank, meta = {}) {
+      activeBillRef = { bankId: meta.bankId || bank.id || activeBankId, index: meta.index ?? 0, tx };
+      document.getElementById('billEditBox').style.display = 'none';
+
+      const code = tx.id || ('MM' + String(Math.abs((tx.time || '').split('').reduce((a, c) => ((a << 5) - a) + c.charCodeAt(0), 0))).padStart(8, '0'));
+      const sign = tx.type === 'out' ? '-' : '+';
+      const amtText = `${sign}${fmtVND(tx.amountVND || 0)}`;
+
+      document.getElementById('billBank').textContent = `MASTERMONEY • ${bank.label || bank.name || bank.id}`;
+      document.getElementById('billAmt').textContent = amtText;
+      document.getElementById('billAmt').style.color = tx.type === 'out' ? '#dc2626' : '#16a34a';
+      document.getElementById('billTitle').textContent = tx.title || (tx.type === 'out' ? 'Chuyển tiền' : 'Nhận tiền');
+
+      const rows = [
+        ['Mã bill', code],
+        ['Loại GD', tx.type === 'out' ? 'Chuyển tiền' : 'Nhận tiền'],
+        ['Chi tiết', tx.detail || '-'],
+        ['Nguyên tệ', tx.rawAmount ? `${fmtNum(tx.rawAmount)} ${tx.currency || 'VND'}` : amtText],
+        ['Thời gian', tx.time || new Date().toLocaleString('vi-VN')]
+      ];
+      document.getElementById('billRows').innerHTML = rows.map(([k, v]) => `<div class="bill-row"><span>${k}</span><span>${v}</span></div>`).join('');
+      lastBillText = `MASTERMONEY (${bank.label || bank.id})\n${tx.title || ''}: ${amtText}\n` + rows.map(([k, v]) => `${k}: ${v}`).join('\n');
+      document.getElementById('billBackdrop').classList.add('open');
     }
-  });
-  const origPush = Array.prototype.unshift;
-  const origRender = window.render;
-  if (typeof origRender === 'function') {
-    window.render = function(...args) {
-      const r = origRender.apply(this, args);
-      const inp = document.getElementById('txCustomTime');
-      if (inp && inp.value && typeof store !== 'undefined') {
-        const bankId = (typeof activeBankId !== 'undefined' && activeBankId) || Object.keys(store.txByBank || {})[0];
-        const firstTx = store.txByBank?.[bankId]?.[0];
-        if (firstTx && !firstTx._customTimeApplied) {
-          firstTx.time = new Date(inp.value).toLocaleString('vi-VN');
-          firstTx._customTimeApplied = true;
-          if (typeof saveStore === 'function') saveStore();
+
+    function closeBillModal() {
+      document.getElementById('billBackdrop').classList.remove('open');
+      document.getElementById('billEditBox').style.display = 'none';
+    }
+
+    function copyBillText() {
+      navigator.clipboard?.writeText(lastBillText)
+        .then(() => alert('Đã copy bill.'))
+        .catch(() => alert('Không copy tự động được.'));
+    }
+
+    function toggleEditBill(open) {
+      const box = document.getElementById('billEditBox');
+      if (!box || !activeBillRef?.tx) return;
+      box.style.display = open ? 'block' : 'none';
+      if (!open) return;
+      const tx = activeBillRef.tx;
+      document.getElementById('editTxType').value = tx.type === 'out' ? 'out' : 'in';
+      document.getElementById('editTxAmount').value = Number(tx.amountVND || 0);
+      document.getElementById('editTxTitle').value = tx.title || '';
+      document.getElementById('editTxDetail').value = tx.detail || '';
+      document.getElementById('editTxTime').value = toDateTimeLocalValue();
+    }
+
+    function saveEditedBill() {
+      if (!activeBillRef) return;
+      const { bankId, index } = activeBillRef;
+      const list = store.txByBank[bankId];
+      if (!list || !list[index]) return;
+
+      const amt = Number(document.getElementById('editTxAmount').value || 0);
+      if (amt <= 0) return alert('Số tiền phải lớn hơn 0.');
+
+      const tx = list[index];
+      tx.type = document.getElementById('editTxType').value === 'out' ? 'out' : 'in';
+      tx.amountVND = amt;
+      if (!tx.currency || tx.currency === 'VND') tx.rawAmount = amt;
+      tx.title = document.getElementById('editTxTitle').value.trim() || tx.title;
+      tx.detail = document.getElementById('editTxDetail').value.trim() || tx.detail;
+      const tVal = document.getElementById('editTxTime').value;
+      if (tVal) tx.time = new Date(tVal).toLocaleString('vi-VN');
+
+      const bank = getBank(bankId);
+      recalcWallet(bank.walletId);
+      saveStore();
+      render();
+      openBillModal(tx, bank, { bankId, index });
+    }
+
+    function deleteCurrentBill() {
+      if (!activeBillRef) return;
+      if (!confirm('Xóa giao dịch này?')) return;
+      const { bankId, index } = activeBillRef;
+      const list = store.txByBank[bankId];
+      if (!list || !list[index]) return;
+      list.splice(index, 1);
+
+      const bank = getBank(bankId);
+      recalcWallet(bank.walletId);
+      saveStore();
+      closeBillModal();
+      render();
+    }
+
+    /* Profiles & JSON */
+    function getProfiles() { try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}'); } catch { return {}; } }
+    function setProfiles(p) { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); }
+    async function sha256(t) {
+      const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+      return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+    }
+    function normalizeProfiles() {
+      const r = getProfiles(); let ch = false;
+      for (const [u, v] of Object.entries(r)) {
+        if (typeof v === 'string') { r[u] = { name: u, passwordHash: v, status: 'active' }; ch = true; }
+        else if (v && !v.status) { v.status = 'active'; ch = true; }
+      }
+      if (ch) setProfiles(r);
+      return r;
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('drawerBackdrop').classList.toggle('open', open);
+      renderAuthStatus();
+    }
+
+    function renderAuthStatus() {
+      const p = normalizeProfiles(), el = document.getElementById('authStatus');
+      if (!el) return;
+      if (!currentUser) { el.textContent = 'Trạng thái: Chưa đăng nhập (Khách)'; return; }
+      const acc = p[currentUser] || { name: currentUser, status: 'active' };
+      el.textContent = `Trạng thái: ${acc.status === 'locked' ? 'Bị khóa' : 'Đã đăng nhập'} | Tên: ${acc.name} (@${currentUser})`;
+    }
+
+    async function createProfile() {
+      const name = regName.value.trim(), user = regUser.value.trim().toLowerCase(), pass = regPass.value;
+      if (!name || !user || !pass) return alert('Nhập đủ Tên, Tên đăng nhập, Mật khẩu.');
+      const p = normalizeProfiles();
+      if (p[user]) return alert('Tên đăng nhập đã tồn tại.');
+      p[user] = { name, passwordHash: await sha256(`${user}:${pass}`), status: 'active' };
+      setProfiles(p);
+      currentUser = user;
+      localStorage.setItem(SESSION_KEY, user);
+      store = loadStoreForCurrentUser();
+      saveStore();
+      regName.value = regUser.value = regPass.value = '';
+      renderAuthStatus();
+      render();
+      alert('Đã tạo hồ sơ.');
+    }
+
+    async function loginProfile() {
+      const user = loginUser.value.trim().toLowerCase(), pass = loginPass.value;
+      const p = normalizeProfiles(), acc = p[user];
+      if (!acc) return alert('Không tìm thấy tài khoản.');
+      if (acc.status === 'locked') return alert('Tài khoản đang bị khóa.');
+      const h = await sha256(`${user}:${pass}`);
+      if (acc.passwordHash !== h && acc.pass !== pass) return alert('Sai tên đăng nhập hoặc mật khẩu.');
+      currentUser = user;
+      localStorage.setItem(SESSION_KEY, user);
+      store = loadStoreForCurrentUser();
+      renderAuthStatus();
+      render();
+      toggleDrawer(false);
+    }
+
+    function logoutProfile() {
+      currentUser = '';
+      localStorage.removeItem(SESSION_KEY);
+      store = loadStoreForCurrentUser();
+      renderAuthStatus();
+      render();
+    }
+
+    function exportAccountJson() {
+      const p = normalizeProfiles(), acc = currentUser ? p[currentUser] : null;
+      const payload = {
+        app: 'MASTERMONEY', exportedAt: new Date().toISOString(),
+        auth: {
+          loggedIn: Boolean(currentUser), username: currentUser || '',
+          displayName: acc?.name || '', status: currentUser ? (acc?.status || 'active') : 'logged_out',
+          passwordHash: acc?.passwordHash || ''
+        },
+        store
+      };
+      const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = `mastermoney_${currentUser || 'guest'}.json`;
+      a.click(); URL.revokeObjectURL(url);
+    }
+
+    async function importAccountJson(e) {
+      const f = e.target.files?.[0]; if (!f) return;
+      try {
+        const data = JSON.parse(await f.text());
+        if (!data?.store) return alert('File JSON không hợp lệ.');
+        const p = normalizeProfiles(), auth = data.auth || {};
+        if (auth.username) {
+          const u = String(auth.username).toLowerCase();
+          p[u] = { name: auth.displayName || u, passwordHash: auth.passwordHash || p[u]?.passwordHash || '', status: auth.status === 'locked' ? 'locked' : 'active' };
+          setProfiles(p);
+          localStorage.setItem(`mastermoney_v2_${u}`, JSON.stringify(data.store));
+          if (auth.loggedIn && p[u].status !== 'locked') { currentUser = u; localStorage.setItem(SESSION_KEY, u); }
+        } else {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data.store));
         }
-      }
-      document.querySelectorAll('#txList > div, .tx-list > div, .history-list > div').forEach((el, i) => { el.classList.add('tx-item'); el.dataset.txIndex = i; });
-      return r;
-    };
-  }
-})();
-(function enhanceCurrencyAndCrud() {
-  const CURRENCY_BY_BANK = {
-    mb: 'VND',
-    visa: 'VND',
-    smbc: 'JPY',
-    alipay: 'CNY',
-    paypal: 'USD',
-    sber: 'RUB',
-    sberbank: 'RUB'
-  };
-  let activeBillRef = null;
-
-  function detectCurrency(bankId, bankName) {
-    const k = String(bankId || bankName || '').toLowerCase().replace(/[^a-z]/g, '');
-    for (const [key, cur] of Object.entries(CURRENCY_BY_BANK)) {
-      if (k.includes(key)) return cur;
-    }
-    return 'VND';
-  }
-
-  function applyDefaultCurrency() {
-    const bankId = (typeof activeBankId !== 'undefined' && activeBankId) || '';
-    const cur = detectCurrency(bankId, bankId);
-    const sel = document.querySelector('select[id*="cur" i], select[name*="cur" i], #currencySelect, #currency');
-    if (sel && [...sel.options].some(o => o.value === cur || o.textContent.includes(cur))) {
-      const target = [...sel.options].find(o => o.value === cur || o.textContent.includes(cur));
-      if (target && !sel.dataset.userPicked) sel.value = target.value;
-    }
-    const badge = document.getElementById('acctBadge');
-    if (badge && bankId) {
-      const clean = badge.textContent.replace(/\s*•\s*(VND|JPY|CNY|USD|RUB)$/i, '');
-      badge.textContent = `${clean} • ${cur}`;
-    }
-  }
-
-  function recalcBankWallet(bankId) {
-    if (typeof store === 'undefined' || !store.txByBank?.[bankId]) return;
-    const list = store.txByBank[bankId];
-    const net = list.reduce((sum, tx) => sum + (tx.type === 'out' ? -Number(tx.amountVND || 0) : Number(tx.amountVND || 0)), 0);
-    if (typeof wallet === 'object' && wallet) wallet[bankId] = net;
-    if (store.balances && typeof store.balances === 'object') store.balances[bankId] = net;
-  }
-
-  const origOpenBill = window.openBillModal;
-  window.openBillModal = function(tx, bank, meta = {}) {
-    activeBillRef = { bankId: meta.bankId || bank?.id || activeBankId, index: meta.index ?? 0, tx };
-    const editBox = document.getElementById('billEditBox');
-    if (editBox) editBox.style.display = 'none';
-    if (typeof origOpenBill === 'function') return origOpenBill(tx, bank);
-  };
-
-  window.toggleEditBill = function(open) {
-    const box = document.getElementById('billEditBox');
-    if (!box || !activeBillRef?.tx) return;
-    box.style.display = open ? 'block' : 'none';
-    if (!open) return;
-    const tx = activeBillRef.tx;
-    document.getElementById('editTxType').value = tx.type === 'out' ? 'out' : 'in';
-    document.getElementById('editTxAmount').value = Number(tx.amountVND || 0);
-    document.getElementById('editTxTitle').value = tx.title || '';
-    document.getElementById('editTxDetail').value = tx.detail || '';
-    const d = new Date();
-    const p = n => String(n).padStart(2, '0');
-    document.getElementById('editTxTime').value = `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
-  };
-
-  window.saveEditedBill = function() {
-    if (!activeBillRef || typeof store === 'undefined') return;
-    const { bankId, index } = activeBillRef;
-    const list = store.txByBank?.[bankId];
-    if (!list || !list[index]) return;
-    const amt = Number(document.getElementById('editTxAmount').value || 0);
-    if (amt <= 0) return alert('Số tiền phải lớn hơn 0.');
-    const tVal = document.getElementById('editTxTime').value;
-    const tx = list[index];
-    tx.type = document.getElementById('editTxType').value === 'out' ? 'out' : 'in';
-    tx.amountVND = amt;
-    tx.rawAmount = amt;
-    tx.title = document.getElementById('editTxTitle').value.trim() || tx.title;
-    tx.detail = document.getElementById('editTxDetail').value.trim() || tx.detail;
-    if (tVal) { tx.time = new Date(tVal).toLocaleString('vi-VN'); tx._customTimeApplied = true; }
-    recalcBankWallet(bankId);
-    if (typeof saveStore === 'function') saveStore();
-    if (typeof render === 'function') render();
-    const bank = (typeof BANKS !== 'undefined' ? BANKS.find(b => b.id === bankId) : null) || { id: bankId, name: bankId };
-    window.openBillModal(tx, bank, { bankId, index });
-  };
-
-  window.deleteCurrentBill = function() {
-    if (!activeBillRef || typeof store === 'undefined') return;
-    if (!confirm('Xóa giao dịch này?')) return;
-    const { bankId, index } = activeBillRef;
-    const list = store.txByBank?.[bankId];
-    if (!list || !list[index]) return;
-    list.splice(index, 1);
-    recalcBankWallet(bankId);
-    if (typeof saveStore === 'function') saveStore();
-    if (typeof closeBillModal === 'function') closeBillModal();
-    if (typeof render === 'function') render();
-  };
-
-  document.addEventListener('change', (e) => {
-    if (e.target?.matches('select[id*="cur" i], select[name*="cur" i], #currencySelect, #currency')) {
-      e.target.dataset.userPicked = '1';
-    }
-  });
-
-  document.addEventListener('click', (e) => {
-    const item = e.target.closest('.tx-item, .history-item, [data-tx-index]');
-    if (item && typeof store !== 'undefined') {
-      const bankId = (typeof activeBankId !== 'undefined' && activeBankId) || Object.keys(store.txByBank || {})[0];
-      const list = store.txByBank?.[bankId] || [];
-      const idx = Number(item.dataset.txIndex ?? [...item.parentElement.children].indexOf(item));
-      const tx = list[idx];
-      if (tx) {
-        const bank = (typeof BANKS !== 'undefined' ? BANKS.find(b => b.id === bankId) : null) || { id: bankId, name: bankId };
-        window.openBillModal(tx, bank, { bankId, index: idx });
+        store = loadStoreForCurrentUser();
+        renderAuthStatus();
+        render();
+        alert('Đã nhập JSON.');
+      } catch {
+        alert('Không đọc được file JSON.');
+      } finally {
+        e.target.value = '';
       }
     }
-    setTimeout(applyDefaultCurrency, 30);
-  });
 
-  const origRender = window.render;
-  if (typeof origRender === 'function') {
-    window.render = function(...args) {
-      const r = origRender.apply(this, args);
-      applyDefaultCurrency();
-      return r;
-    };
-  }
-  applyDefaultCurrency();
-})();
-(function reorderBankTabs() {
-  const ORDER = ['mb', 'visa', 'paypal', 'smbc', 'alipay', 'sber'];
-  const rank = (el) => {
-    const raw = `${el.dataset?.bank || ''} ${el.id || ''} ${el.textContent || ''}`.toLowerCase().replace(/[^a-z]/g, '');
-    const i = ORDER.findIndex((k) => raw.includes(k));
-    return i === -1 ? 999 : i;
-  };
-  function applyOrder() {
-    const container = document.getElementById('bankTabs') || document.querySelector('.banks');
-    if (!container) return;
-    const items = [...container.children];
-    if (items.length < 2) return;
-    items.sort((a, b) => rank(a) - rank(b)).forEach((el) => container.appendChild(el));
-    if (typeof BANKS !== 'undefined' && Array.isArray(BANKS)) {
-      BANKS.sort((a, b) => rank({ textContent: `${a.id || ''} ${a.name || ''}` }) - rank({ textContent: `${b.id || ''} ${b.name || ''}` }));
-    }
-  }
-  const origRender = window.render;
-  if (typeof origRender === 'function') {
-    window.render = function(...args) {
-      const r = origRender.apply(this, args);
-      applyOrder();
-      return r;
-    };
-  }
-  setTimeout(applyOrder, 50);
-})();
-
+    renderAuthStatus();
+    render();
   </script>
-  <button id="btnMenu" class="menu-btn" type="button" onclick="toggleDrawer(true)">☰</button>
-<div id="drawerBackdrop" class="drawer-backdrop" onclick="if(event.target===this)toggleDrawer(false)">
-  <div class="drawer">
-    <div style="display:flex;justify-content:space-between;align-items:center;"><h3>Tài khoản</h3><button type="button" class="secondary" style="width:auto;padding:6px 10px;margin:0;" onclick="toggleDrawer(false)">Đóng</button></div>
-    <div id="authStatus" class="auth-box">Trạng thái: Chưa đăng nhập (Khách)</div>
-    <hr><h4>Tạo hồ sơ mới</h4>
-    <input id="regName" placeholder="Tên hiển thị"><input id="regUser" placeholder="Tên đăng nhập"><input id="regPass" type="password" placeholder="Mật khẩu">
-    <button type="button" onclick="createProfile()">Tạo hồ sơ &amp; đăng nhập</button>
-    <hr><h4>Đăng nhập</h4>
-    <input id="loginUser" placeholder="Tên đăng nhập"><input id="loginPass" type="password" placeholder="Mật khẩu">
-    <button type="button" onclick="loginProfile()">Đăng nhập</button>
-    <button type="button" class="secondary" onclick="logoutProfile()">Đăng xuất</button>
-    <hr><h4>Sao lưu / Chuyển máy (JSON)</h4>
-    <button type="button" onclick="exportAccountJson()">Xuất JSON (kèm acc &amp; trạng thái)</button>
-    <input id="importJsonFile" type="file" accept="application/json,.json" onchange="importAccountJson(event)">
-  </div>
-</div>
-<div id="billBackdrop" class="bill-backdrop" onclick="if(event.target===this)closeBillModal()">
-  <div class="bill-card">
-    <div class="bill-head">
-      <div id="billBank" style="font-size:12px;font-weight:700;color:#475569;">MASTERMONEY</div>
-      <div id="billAmt" class="bill-amt">0đ</div>
-      <div id="billTitle" style="font-size:13px;color:#334155;">Biên lai giao dịch</div>
-    </div>
-    <div id="billRows"></div>
-    <div class="bill-actions">
-      <button type="button" class="bill-copy" onclick="copyBillText()">Copy bill</button>
-      <button type="button" class="bill-close" onclick="closeBillModal()">Đóng</button>
-    </div>
-  </div>
-</div>
-<div class="bill-actions" style="flex-wrap:wrap;">
-  <button type="button" class="bill-copy" onclick="copyBillText()">Copy bill</button>
-  <button type="button" style="background:#2563eb;color:#fff;" onclick="toggleEditBill(true)">Sửa</button>
-  <button type="button" style="background:#dc2626;color:#fff;" onclick="deleteCurrentBill()">Xóa</button>
-  <button type="button" class="bill-close" onclick="closeBillModal()">Đóng</button>
-</div>
-<div id="billEditBox" style="display:none;margin-top:12px;padding-top:12px;border-top:1px dashed #cbd5e1;">
-  <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Chỉnh sửa giao dịch</div>
-  <select id="editTxType" style="width:100%;padding:7px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:8px;">
-    <option value="in">Nhận tiền (+)</option>
-    <option value="out">Chuyển tiền (-)</option>
-  </select>
-  <input id="editTxAmount" type="number" step="any" placeholder="Số tiền (VND)" style="width:100%;padding:7px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;">
-  <input id="editTxTitle" placeholder="Tiêu đề / Người nhận-gửi" style="width:100%;padding:7px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;">
-  <input id="editTxDetail" placeholder="Chi tiết tài khoản" style="width:100%;padding:7px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;">
-  <input id="editTxTime" type="datetime-local" style="width:100%;padding:7px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;">
-  <div style="display:flex;gap:8px;">
-    <button type="button" style="flex:1;padding:9px;border:0;border-radius:8px;background:#16a34a;color:#fff;font-weight:700;" onclick="saveEditedBill()">Lưu sửa</button>
-    <button type="button" style="flex:1;padding:9px;border:0;border-radius:8px;background:#e2e8f0;color:#0f172a;font-weight:700;" onclick="toggleEditBill(false)">Hủy</button>
-  </div>
-</div>
-
 </body>
 </html>
