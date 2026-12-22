@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -79,7 +80,6 @@
     .item .amt.in { color: #059669; }
     .item .amt.out { color: #dc2626; }
 
-    /* Modal Popup Tạo / Sửa giao dịch */
     .overlay {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
       display: none; align-items: flex-end; justify-content: center; z-index: 1300;
@@ -162,7 +162,6 @@
       min-width: 220px;
     }
 
-    /* Drawer */
     .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; z-index: 999; }
     .drawer-backdrop.open { display: block; }
     .drawer {
@@ -191,7 +190,6 @@
     .drawer-btn.secondary { background: #e2e8f0; color: #0f172a; }
     .drawer-io { display: flex; flex-direction: column; gap: 8px; }
 
-    /* Bill dọc full màn hình không bo góc */
     .bill-backdrop {
       position: fixed; inset: 0; width: 100vw; height: 100vh;
       background: #fff; display: none; z-index: 1200;
@@ -252,7 +250,6 @@
     <div id="list"></div>
   </div>
 
-  <!-- Popup Tạo / Sửa giao dịch -->
   <div class="overlay" id="txOverlay" onclick="if(event.target===this) closeModal()">
     <div class="modal">
       <div class="modal-header">
@@ -270,7 +267,6 @@
 
       <div class="suggestions" id="suggestions"></div>
 
-      <!-- Bảng đổi tỷ giá 42 đồng tiền -->
       <div class="fx-panel" id="fxPanel">
         <div class="fx-panel-top">
           <div class="fx-panel-title">Bảng tỷ giá 42 ngoại tệ (1 đơn vị = VND)</div>
@@ -344,7 +340,6 @@
     </div>
   </div>
 
-  <!-- Drawer 3 gạch: Profile cố định + Xuất / Nhập dữ liệu -->
   <div id="drawerBackdrop" class="drawer-backdrop" onclick="if(event.target===this)toggleDrawer(false)">
     <div class="drawer">
       <div class="drawer-top">
@@ -368,7 +363,6 @@
     </div>
   </div>
 
-  <!-- Bill dọc full màn hình không bo góc -->
   <div id="billBackdrop" class="bill-backdrop">
     <div class="bill-card">
       <div>
@@ -394,7 +388,6 @@
     const STORAGE_KEY = 'mastermoney_v2';
     const AVATAR_KEY = 'mastermoney_fixed_avatar_v1';
 
-    // Bảng 42 đồng tiền phổ biến (tỷ giá tham khảo sang VND)
     const CURRENCIES_42 = [
       { country: 'Việt Nam', name: 'Đồng Việt Nam', code: 'VND', symbol: '₫', rate: 1 },
       { country: 'Trung Quốc', name: 'Nhân dân tệ', code: 'CNY', symbol: '¥', rate: 4000 },
@@ -447,20 +440,20 @@
     };
 
     const BANKS = [
-      { id: 'MB',       label: 'MB',       walletId: 'MB_VISA',  account: '20121228',                  accLabel: 'Số tài khoản' },
-      { id: 'VISA',     label: 'VISA',     walletId: 'MB_VISA',  account: '4828 1220 1346 6980',       accLabel: 'Số tài khoản' },
-      { id: 'PayPal',   label: 'PayPal',   walletId: 'PayPal',   account: 'tranlinhzouk@gmail.com',    accLabel: 'Email' },
-      { id: 'SMBC',     label: 'SMBC',     walletId: 'SMBC',     account: '0282012',                   accLabel: 'Số tài khoản' },
-      { id: 'Alipay+',  label: 'Alipay+',  walletId: 'Alipay+',  account: '84384669860',               accLabel: 'Số tài khoản' },
+      { id: 'MB', label: 'MB', walletId: 'MB_VISA', account: '20121228', accLabel: 'Số tài khoản' },
+      { id: 'VISA', label: 'VISA', walletId: 'MB_VISA', account: '4828 1220 1346 6980', accLabel: 'Số tài khoản' },
+      { id: 'PayPal', label: 'PayPal', walletId: 'PayPal', account: 'tranlinhzouk@gmail.com', accLabel: 'Email' },
+      { id: 'SMBC', label: 'SMBC', walletId: 'SMBC', account: '0282012', accLabel: 'Số tài khoản' },
+      { id: 'Alipay+', label: 'Alipay+', walletId: 'Alipay+', account: '84384669860', accLabel: 'Số tài khoản' },
       { id: 'Sberbank', label: 'Sberbank', walletId: 'Sberbank', account: '4081781028122012384669860', accLabel: 'Số tài khoản' }
     ];
 
     const makeDefaultStore = () => ({
       wallets: {
-        MB_VISA:  { in: 0, out: 0 },
-        SMBC:     { in: 0, out: 0 },
-        'Alipay+':{ in: 0, out: 0 },
-        PayPal:   { in: 0, out: 0 },
+        MB_VISA: { in: 0, out: 0 },
+        SMBC: { in: 0, out: 0 },
+        'Alipay+': { in: 0, out: 0 },
+        PayPal: { in: 0, out: 0 },
         Sberbank: { in: 0, out: 0 }
       },
       txByBank: { MB: [], VISA: [], SMBC: [], 'Alipay+': [], PayPal: [], Sberbank: [] }
@@ -471,6 +464,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         const parsed = raw ? JSON.parse(raw) : makeDefaultStore();
         const def = makeDefaultStore();
+
         return {
           wallets: { ...def.wallets, ...(parsed.wallets || {}) },
           txByBank: { ...def.txByBank, ...(parsed.txByBank || {}) }
@@ -492,6 +486,7 @@
     const getCur = code => CURRENCY_MAP[code] || CURRENCY_MAP.VND;
     const fmtNum = n => Math.round(Number(n) || 0).toLocaleString('vi-VN');
     const fmtVND = n => fmtNum(n) + 'đ';
+
     const fmtByCur = (amountVND, curObj) => {
       if (!curObj || curObj.code === 'VND') return fmtVND(amountVND);
       const val = Math.round((Number(amountVND) || 0) / (curObj.rate || 1));
@@ -519,6 +514,7 @@
     function renderFxTable() {
       const q = (document.getElementById('fxSearchInput')?.value || '').trim().toLowerCase();
       const activeCur = document.getElementById('currencySelect')?.value || 'VND';
+
       const rows = CURRENCIES_42.filter(c =>
         !q ||
         c.code.toLowerCase().includes(q) ||
@@ -526,12 +522,15 @@
         c.country.toLowerCase().includes(q) ||
         c.symbol.toLowerCase().includes(q)
       );
+
       const tbody = document.getElementById('fxTableRows');
       if (!tbody) return;
+
       if (!rows.length) {
         tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#64748b;">Không tìm thấy đồng tiền phù hợp</td></tr>`;
         return;
       }
+
       tbody.innerHTML = rows.map(c => `
         <tr class="fx-row ${c.code === activeCur ? 'active' : ''}" onclick="selectCurrencyFromTable('${c.code}')">
           <td><strong>${c.country}</strong><br><span style="color:#64748b;">${c.name}</span></td>
@@ -557,6 +556,7 @@
     function renderAvatar() {
       const box = document.getElementById('avatarBox');
       const dataUrl = localStorage.getItem(AVATAR_KEY) || '';
+
       if (dataUrl) {
         box.innerHTML = `<img src="${dataUrl}" alt="Avatar">`;
       } else {
@@ -567,6 +567,7 @@
     function handleAvatarUpload(e) {
       const file = e.target.files?.[0];
       if (!file) return;
+
       const reader = new FileReader();
       reader.onload = () => {
         try {
@@ -576,6 +577,7 @@
           alert('Ảnh quá lớn, hãy chọn ảnh nhẹ hơn.');
         }
       };
+
       reader.readAsDataURL(file);
       e.target.value = '';
     }
@@ -585,16 +587,24 @@
       return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
     }
 
+    // Đọc được cả định dạng ngày cũ có dấu phẩy và không có dấu phẩy.
     function parseVNDateTimeToInput(timeStr) {
       if (!timeStr) return toDateTimeLocalValue();
-      const m = String(timeStr).match(/(\d{1,2}):(\d{1,2})(?::\d{1,2})?\s+(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+
+      const m = String(timeStr).match(
+        /(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?\s*,?\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/
+      );
+
       if (!m) return toDateTimeLocalValue();
-      const [, hh, mm, dd, mo, yyyy] = m;
+
+      const [, hh, mm, ss, dd, mo, yyyy] = m;
+
       return `${yyyy}-${mo.padStart(2, '0')}-${dd.padStart(2, '0')}T${hh.padStart(2, '0')}:${mm.padStart(2, '0')}`;
     }
 
     function renderTabs() {
       const container = document.getElementById('bankTabs');
+
       container.innerHTML = BANKS.map(b => `
         <button type="button" class="bank ${b.id === activeBankId ? 'active' : ''}" onclick="selectBank('${b.id}')">
           ${b.label}
@@ -607,42 +617,95 @@
       render();
     }
 
-    // BỔ SUNG: Chuyển thời gian giao dịch thành timestamp để sắp xếp.
-    function getTxTimestamp(timeStr) {
+    /*
+      LẤY THỜI GIAN CHUẨN CỦA GIAO DỊCH
+
+      Ưu tiên timestamp được lưu trực tiếp.
+      Nếu giao dịch cũ chưa có timestamp thì đọc chuỗi ngày giờ.
+      Hỗ trợ cả chuỗi có dấu phẩy của vi-VN.
+    */
+    function getTxTimestamp(tx) {
+      if (!tx) return 0;
+
+      const savedTimestamp = Number(tx.timestamp);
+
+      if (Number.isFinite(savedTimestamp) && savedTimestamp > 0) {
+        return savedTimestamp;
+      }
+
+      const timeStr = String(tx.time || '').trim();
       if (!timeStr) return 0;
 
-      const match = String(timeStr).match(
-        /(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?\s+(\d{1,2})\/(\d{1,2})\/(\d{4})/
+      // Định dạng: 22/12/2026, 11:08:00 hoặc 11:08:00 22/12/2026
+      let match = timeStr.match(
+        /(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?\s*,?\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/
       );
 
-      if (!match) return 0;
+      if (match) {
+        const [, hh, mm, ss = '0', dd, mo, yyyy] = match;
 
-      const [, hh, mm, ss = '0', dd, mo, yyyy] = match;
+        const date = new Date(
+          Number(yyyy),
+          Number(mo) - 1,
+          Number(dd),
+          Number(hh),
+          Number(mm),
+          Number(ss)
+        );
 
-      return new Date(
-        Number(yyyy),
-        Number(mo) - 1,
-        Number(dd),
-        Number(hh),
-        Number(mm),
-        Number(ss)
-      ).getTime();
+        return Number.isNaN(date.getTime()) ? 0 : date.getTime();
+      }
+
+      // Định dạng dự phòng: 22/12/2026 11:08 hoặc 22/12/2026
+      match = timeStr.match(
+        /(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s*,?\s*(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/
+      );
+
+      if (match) {
+        const [, dd, mo, yyyy, hh = '0', mm = '0', ss = '0'] = match;
+
+        const date = new Date(
+          Number(yyyy),
+          Number(mo) - 1,
+          Number(dd),
+          Number(hh),
+          Number(mm),
+          Number(ss)
+        );
+
+        return Number.isNaN(date.getTime()) ? 0 : date.getTime();
+      }
+
+      // Dự phòng nếu dữ liệu lưu dưới dạng ISO.
+      const parsed = Date.parse(timeStr);
+      return Number.isNaN(parsed) ? 0 : parsed;
     }
 
-    // BỔ SUNG: Sắp xếp giao dịch mới nhất lên đầu ở tất cả tài khoản.
+    /*
+      SẮP XẾP MỚI NHẤT TRƯỚC - CŨ NHẤT SAU.
+      Mỗi ngân hàng được sắp xếp riêng.
+    */
     function sortAllTransactionsByDateTime() {
       Object.keys(store.txByBank).forEach(bankId => {
-        store.txByBank[bankId].sort((a, b) => {
-          return getTxTimestamp(b.time) - getTxTimestamp(a.time);
+        const transactions = store.txByBank[bankId];
+
+        if (!Array.isArray(transactions)) {
+          store.txByBank[bankId] = [];
+          return;
+        }
+
+        transactions.sort((a, b) => {
+          return getTxTimestamp(b) - getTxTimestamp(a);
         });
       });
     }
 
     function render() {
-      // BỔ SUNG: Sắp xếp trước khi hiển thị danh sách.
+      // Luôn sắp xếp trước khi hiển thị lịch sử.
       sortAllTransactionsByDateTime();
 
       renderTabs();
+
       const bank = getBank(activeBankId);
       const wallet = store.wallets[bank.walletId] || { in: 0, out: 0 };
       const curCode = DEFAULT_CURRENCY_BY_BANK[bank.id] || 'VND';
@@ -651,6 +714,7 @@
       document.getElementById('greetSub').textContent = `Xin chào, ${FIXED_PROFILE.name}!`;
       document.getElementById('cardLabel').textContent =
         bank.walletId === 'MB_VISA' ? 'Tổng số dư (MB & VISA)' : `Tổng số dư (${bank.label})`;
+
       document.getElementById('acctBadge').textContent = `${bank.label} • ${curCode}`;
       document.getElementById('balance').textContent = fmtByCur((wallet.in || 0) - (wallet.out || 0), curObj);
       document.getElementById('totalIn').textContent = fmtByCur(wallet.in || 0, curObj);
@@ -659,6 +723,7 @@
 
       const list = document.getElementById('list');
       const txs = store.txByBank[bank.id] || [];
+
       if (!txs.length) {
         list.innerHTML = `<div class="empty">Chưa có giao dịch nào ở ${bank.label}!</div>`;
         return;
@@ -668,6 +733,7 @@
         const bankLabel = t.bankLabel || bank.label;
         const cleanTitle = String(t.title || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
         const txCur = getCur(t.currency || 'VND');
+
         return `
           <div class="item tx-item" data-tx-index="${idx}" onclick="openBillByIndex(${idx})">
             <div>
@@ -688,6 +754,7 @@
 
     function openModal(type, existingTx = null, editRef = null) {
       editingTxRef = editRef;
+
       const bank = getBank(editRef?.bankId || activeBankId);
       const isOut = (existingTx ? existingTx.type : type) === 'out';
       currentModalType = isOut ? 'out' : 'in';
@@ -695,6 +762,7 @@
       document.getElementById('modalTitle').textContent = editRef
         ? (isOut ? 'SỬA CHUYỂN TIỀN' : 'SỬA NHẬN TIỀN')
         : (isOut ? 'CHUYỂN TIỀN' : 'NHẬN TIỀN');
+
       document.getElementById('btnSubmitTx').textContent = editRef
         ? 'LƯU THAY ĐỔI'
         : (isOut ? 'CHUYỂN TIỀN' : 'NHẬN TIỀN');
@@ -706,9 +774,12 @@
       const rawAmt = existingTx ? Number(existingTx.rawAmount || existingTx.amountVND || 0) : 0;
       document.getElementById('amountInput').value = rawAmt ? fmtNum(rawAmt) : '';
       document.getElementById('suggestions').innerHTML = '';
-      document.getElementById('txCustomTime').value = existingTx?.time
-        ? parseVNDateTimeToInput(existingTx.time)
-        : toDateTimeLocalValue();
+
+      document.getElementById('txCustomTime').value = existingTx?.timestamp
+        ? toDateTimeLocalValue(new Date(Number(existingTx.timestamp)))
+        : existingTx?.time
+          ? parseVNDateTimeToInput(existingTx.time)
+          : toDateTimeLocalValue();
 
       const srcName = document.getElementById('srcName');
       const srcBank = document.getElementById('srcBank');
@@ -722,31 +793,45 @@
       const dstAccLabel = document.getElementById('dstAccLabel');
 
       if (isOut) {
-        srcName.value = existingTx?.srcName ?? FIXED_PROFILE.name; srcName.readOnly = true;
-        srcBank.value = existingTx?.srcBank ?? bank.label; srcBank.readOnly = true;
+        srcName.value = existingTx?.srcName ?? FIXED_PROFILE.name;
+        srcName.readOnly = true;
+        srcBank.value = existingTx?.srcBank ?? bank.label;
+        srcBank.readOnly = true;
         srcAccLabel.textContent = bank.accLabel;
-        srcAcc.value = existingTx?.srcAcc ?? bank.account; srcAcc.readOnly = true;
+        srcAcc.value = existingTx?.srcAcc ?? bank.account;
+        srcAcc.readOnly = true;
 
-        dstName.value = existingTx?.dstName ?? ''; dstName.readOnly = false;
-        dstBank.value = existingTx?.dstBank ?? ''; dstBank.readOnly = false;
+        dstName.value = existingTx?.dstName ?? '';
+        dstName.readOnly = false;
+        dstBank.value = existingTx?.dstBank ?? '';
+        dstBank.readOnly = false;
         dstAccLabel.textContent = 'Số tài khoản';
-        dstAcc.value = existingTx?.dstAcc ?? ''; dstAcc.readOnly = false;
+        dstAcc.value = existingTx?.dstAcc ?? '';
+        dstAcc.readOnly = false;
       } else {
-        srcName.value = existingTx?.srcName ?? ''; srcName.readOnly = false;
-        srcBank.value = existingTx?.srcBank ?? ''; srcBank.readOnly = false;
+        srcName.value = existingTx?.srcName ?? '';
+        srcName.readOnly = false;
+        srcBank.value = existingTx?.srcBank ?? '';
+        srcBank.readOnly = false;
         srcAccLabel.textContent = 'Số tài khoản';
-        srcAcc.value = existingTx?.srcAcc ?? ''; srcAcc.readOnly = false;
+        srcAcc.value = existingTx?.srcAcc ?? '';
+        srcAcc.readOnly = false;
 
-        dstName.value = existingTx?.dstName ?? FIXED_PROFILE.name; dstName.readOnly = true;
-        dstBank.value = existingTx?.dstBank ?? bank.label; dstBank.readOnly = true;
+        dstName.value = existingTx?.dstName ?? FIXED_PROFILE.name;
+        dstName.readOnly = true;
+        dstBank.value = existingTx?.dstBank ?? bank.label;
+        dstBank.readOnly = true;
         dstAccLabel.textContent = bank.accLabel;
-        dstAcc.value = existingTx?.dstAcc ?? bank.account; dstAcc.readOnly = true;
+        dstAcc.value = existingTx?.dstAcc ?? bank.account;
+        dstAcc.readOnly = true;
       }
 
       txMemo.value = existingTx?.memo || '';
+
       fxTableVisible = false;
       applyFxTableState();
       updateFxPreview();
+
       document.getElementById('txOverlay').classList.add('show');
     }
 
@@ -762,12 +847,14 @@
 
     function onAmountInput() {
       const digits = document.getElementById('amountInput').value.replace(/\D/g, '');
+
       if (!digits) {
         document.getElementById('amountInput').value = '';
         document.getElementById('suggestions').innerHTML = '';
         document.getElementById('fxPreview').textContent = '';
         return;
       }
+
       const num = parseInt(digits, 10);
       document.getElementById('amountInput').value = num.toLocaleString('vi-VN');
 
@@ -798,11 +885,14 @@
       const raw = getRawAmount();
       const cur = getCur(document.getElementById('currencySelect').value);
       const fxEl = document.getElementById('fxPreview');
+
       if (cur.code === 'VND') {
         fxEl.textContent = raw ? `1 VND = 1đ • Tổng: ${fmtVND(raw)}` : '1 VND = 1đ';
         return;
       }
+
       const converted = Math.round(raw * cur.rate);
+
       fxEl.textContent = raw
         ? `Quy đổi ≈ ${fmtVND(converted)} (1 ${cur.code} ${cur.symbol} = ${fmtVND(cur.rate)} • ${cur.name})`
         : `1 ${cur.code} ${cur.symbol} = ${fmtVND(cur.rate)} • ${cur.country} (${cur.name})`;
@@ -810,29 +900,45 @@
 
     function recalcWallet(walletId) {
       const wallet = store.wallets[walletId] || { in: 0, out: 0 };
-      let sumIn = 0, sumOut = 0;
+      let sumIn = 0;
+      let sumOut = 0;
+
       BANKS.filter(b => b.walletId === walletId).forEach(b => {
         (store.txByBank[b.id] || []).forEach(tx => {
           if (tx.type === 'in') sumIn += Number(tx.amountVND || 0);
           else sumOut += Number(tx.amountVND || 0);
         });
       });
+
       wallet.in = sumIn;
       wallet.out = sumOut;
       store.wallets[walletId] = wallet;
     }
 
+    /*
+      TẠO / SỬA GIAO DỊCH
+
+      timestamp được lấy trực tiếp từ ô datetime-local.
+      Sau khi lưu, danh sách được sắp xếp lại ngay lập tức.
+    */
     function submitTx() {
       const rawAmount = getRawAmount();
+
       if (!rawAmount || rawAmount <= 0) {
         alert('Vui lòng nhập số tiền hợp lệ!');
         return;
       }
+
+      // Giữ lại thông tin sửa trước khi closeModal xóa editingTxRef.
+      const editRef = editingTxRef ? { ...editingTxRef } : null;
+      const wasBillOpen = !!activeBillRef;
+      const billBankId = activeBillRef?.bankId || null;
+
       const currency = document.getElementById('currencySelect').value;
       const curObj = getCur(currency);
       const amountVND = Math.round(rawAmount * curObj.rate);
 
-      const targetBankId = editingTxRef?.bankId || activeBankId;
+      const targetBankId = editRef?.bankId || activeBankId;
       const bank = getBank(targetBankId);
 
       const srcName = document.getElementById('srcName').value.trim() || 'Không rõ';
@@ -845,20 +951,44 @@
       const dstAcc = document.getElementById('dstAcc').value.trim() || '';
 
       const customTimeVal = document.getElementById('txCustomTime').value;
-      const timeText = customTimeVal ? new Date(customTimeVal).toLocaleString('vi-VN') : new Date().toLocaleString('vi-VN');
 
-      const prevTx = editingTxRef ? store.txByBank[targetBankId]?.[editingTxRef.index] : null;
+      // datetime-local có dạng YYYY-MM-DDTHH:mm.
+      // Chuyển thành timestamp thực để sắp xếp chính xác.
+      const transactionDate = customTimeVal
+        ? new Date(customTimeVal)
+        : new Date();
+
+      const transactionTimestamp = transactionDate.getTime();
+
+      if (!Number.isFinite(transactionTimestamp)) {
+        alert('Ngày giờ giao dịch không hợp lệ!');
+        return;
+      }
+
+      const timeText = transactionDate.toLocaleString('vi-VN');
+
+      const prevTx = editRef
+        ? store.txByBank[targetBankId]?.[editRef.index]
+        : null;
+
       const txItem = {
         id: prevTx?.id || ('MM' + Date.now().toString().slice(-8)),
+        timestamp: transactionTimestamp,
         type: currentModalType,
         bankLabel: bank.label,
         rawAmount,
         currency,
         amountVND,
-        srcName, srcBank, srcAcc,
-        dstName, dstBank, dstAcc,
+        srcName,
+        srcBank,
+        srcAcc,
+        dstName,
+        dstBank,
+        dstAcc,
         memo,
-        title: currentModalType === 'out' ? `Chuyển tới ${dstName}` : `Nhận từ ${srcName}`,
+        title: currentModalType === 'out'
+          ? `Chuyển tới ${dstName}`
+          : `Nhận từ ${srcName}`,
         detail: currentModalType === 'out'
           ? `Từ: ${srcAcc} → Đến: ${dstAcc || '—'}`
           : `Từ: ${srcAcc || '—'} → Đến: ${dstAcc}`,
@@ -866,32 +996,57 @@
       };
 
       store.txByBank[bank.id] = store.txByBank[bank.id] || [];
-      if (editingTxRef && store.txByBank[targetBankId]?.[editingTxRef.index]) {
-        store.txByBank[targetBankId][editingTxRef.index] = txItem;
+
+      if (editRef && prevTx) {
+        store.txByBank[targetBankId][editRef.index] = txItem;
       } else {
-        store.txByBank[bank.id].unshift(txItem);
+        store.txByBank[bank.id].push(txItem);
       }
+
+      // Sắp xếp lại toàn bộ giao dịch theo timestamp.
+      sortAllTransactionsByDateTime();
 
       recalcWallet(bank.walletId);
       saveStore();
+
+      const shouldReopenBill = wasBillOpen && billBankId === bank.id;
+      const savedTxId = txItem.id;
+
       closeModal();
       render();
-      if (activeBillRef && activeBillRef.bankId === bank.id) {
-        const idx = editingTxRef ? editingTxRef.index : 0;
-        openBillModal(store.txByBank[bank.id][idx], bank, { bankId: bank.id, index: idx });
+
+      // Tìm lại giao dịch theo ID sau khi sắp xếp,
+      // không dùng index cũ vì vị trí có thể đã thay đổi.
+      if (shouldReopenBill) {
+        const sortedList = store.txByBank[bank.id] || [];
+        const newIndex = sortedList.findIndex(tx => tx.id === savedTxId);
+
+        if (newIndex !== -1) {
+          openBillModal(
+            sortedList[newIndex],
+            bank,
+            { bankId: bank.id, index: newIndex }
+          );
+        }
       }
     }
 
-    /* Bill dọc full màn hình */
     function openBillByIndex(idx) {
       const bank = getBank(activeBankId);
       const tx = (store.txByBank[bank.id] || [])[idx];
+
       if (!tx) return;
+
       openBillModal(tx, bank, { bankId: bank.id, index: idx });
     }
 
     function openBillModal(tx, bank, meta = {}) {
-      activeBillRef = { bankId: meta.bankId || bank.id || activeBankId, index: meta.index ?? 0, tx };
+      activeBillRef = {
+        bankId: meta.bankId || bank.id || activeBankId,
+        index: meta.index ?? 0,
+        tx
+      };
+
       const code = tx.id || 'MM00000000';
       const sign = tx.type === 'out' ? '-' : '+';
       const amtText = `${sign}${fmtVND(tx.amountVND || 0)}`;
@@ -902,7 +1057,8 @@
       document.getElementById('billBank').textContent = `MASTERMONEY • ${bankName}`;
       document.getElementById('billAmt').textContent = amtText;
       document.getElementById('billAmt').style.color = tx.type === 'out' ? '#dc2626' : '#16a34a';
-      document.getElementById('billTitle').textContent = cleanTitle || (tx.type === 'out' ? 'Chuyển tiền' : 'Nhận tiền');
+      document.getElementById('billTitle').textContent =
+        cleanTitle || (tx.type === 'out' ? 'Chuyển tiền' : 'Nhận tiền');
 
       const rows = [
         ['Mã bill', code],
@@ -913,8 +1069,14 @@
         ['Nguyên tệ', `${fmtNum(tx.rawAmount ?? tx.amountVND ?? 0)} ${curObj.code} (${curObj.symbol}) • 1 = ${fmtVND(curObj.rate)}`],
         ['Thời gian', tx.time || new Date().toLocaleString('vi-VN')]
       ];
-      document.getElementById('billRows').innerHTML = rows.map(([k, v]) => `<div class="bill-row"><span>${k}</span><span>${v}</span></div>`).join('');
-      lastBillText = `MASTERMONEY (${bankName})\n${cleanTitle}: ${amtText}\n` + rows.map(([k, v]) => `${k}: ${v}`).join('\n');
+
+      document.getElementById('billRows').innerHTML = rows.map(([k, v]) =>
+        `<div class="bill-row"><span>${k}</span><span>${v}</span></div>`
+      ).join('');
+
+      lastBillText = `MASTERMONEY (${bankName})\n${cleanTitle}: ${amtText}\n` +
+        rows.map(([k, v]) => `${k}: ${v}`).join('\n');
+
       document.getElementById('billBackdrop').classList.add('open');
     }
 
@@ -931,28 +1093,41 @@
 
     function editCurrentBill() {
       if (!activeBillRef) return;
-      const { bankId, index } = activeBillRef;
-      const tx = store.txByBank[bankId]?.[index];
-      if (!tx) return;
-      openModal(tx.type, tx, { bankId, index });
+
+      // Tìm giao dịch bằng ID để tránh dùng index đã cũ.
+      const { bankId, tx } = activeBillRef;
+      const list = store.txByBank[bankId] || [];
+      const index = list.findIndex(item => item.id === tx.id);
+
+      if (index === -1) return;
+
+      const currentTx = list[index];
+      openModal(currentTx.type, currentTx, { bankId, index });
     }
 
     function deleteCurrentBill() {
       if (!activeBillRef) return;
       if (!confirm('Xóa giao dịch này?')) return;
-      const { bankId, index } = activeBillRef;
+
+      const { bankId, tx } = activeBillRef;
       const list = store.txByBank[bankId];
-      if (!list || !list[index]) return;
+
+      if (!list) return;
+
+      // Xóa theo ID, tránh xóa nhầm giao dịch nếu index đã thay đổi.
+      const index = list.findIndex(item => item.id === tx.id);
+      if (index === -1) return;
+
       list.splice(index, 1);
 
       const bank = getBank(bankId);
       recalcWallet(bank.walletId);
       saveStore();
+
       closeBillModal();
       render();
     }
 
-    /* Drawer & JSON */
     function toggleDrawer(open) {
       document.getElementById('drawerBackdrop').classList.toggle('open', open);
       renderAvatar();
@@ -967,33 +1142,54 @@
         currenciesCount: CURRENCIES_42.length,
         store
       };
-      const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+
+      const url = URL.createObjectURL(
+        new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
+      );
+
       const a = document.createElement('a');
       a.href = url;
       a.download = 'mastermoney_tranlinh_2812.json';
       a.click();
+
       URL.revokeObjectURL(url);
     }
 
     async function importAccountJson(e) {
       const f = e.target.files?.[0];
       if (!f) return;
+
       try {
         const data = JSON.parse(await f.text());
-        if (!data?.store) return alert('File JSON không hợp lệ.');
+
+        if (!data?.store) {
+          alert('File JSON không hợp lệ.');
+          return;
+        }
+
         const def = makeDefaultStore();
+
         store = {
           wallets: { ...def.wallets, ...(data.store.wallets || {}) },
           txByBank: { ...def.txByBank, ...(data.store.txByBank || {}) }
         };
+
+        // Bổ sung timestamp cho dữ liệu nhập từ file cũ
+        // rồi sắp xếp lại ngay sau khi nhập.
+        sortAllTransactionsByDateTime();
+
         BANKS.forEach(b => recalcWallet(b.walletId));
+
         saveStore();
+
         if (typeof data.avatar === 'string') {
           if (data.avatar) localStorage.setItem(AVATAR_KEY, data.avatar);
           else localStorage.removeItem(AVATAR_KEY);
         }
+
         renderAvatar();
         render();
+
         alert('Đã nhập dữ liệu.');
       } catch {
         alert('Không đọc được file JSON.');
@@ -1002,10 +1198,14 @@
       }
     }
 
+    // Khởi động ứng dụng.
+    // Tự sắp xếp dữ liệu cũ ngay khi mở app.
     populateCurrencySelect();
+    sortAllTransactionsByDateTime();
     applyFxTableState();
     renderAvatar();
     render();
+    saveStore();
   </script>
 </body>
 </html>
