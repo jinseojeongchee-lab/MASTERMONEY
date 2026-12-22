@@ -607,7 +607,41 @@
       render();
     }
 
+    // BỔ SUNG: Chuyển thời gian giao dịch thành timestamp để sắp xếp.
+    function getTxTimestamp(timeStr) {
+      if (!timeStr) return 0;
+
+      const match = String(timeStr).match(
+        /(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?\s+(\d{1,2})\/(\d{1,2})\/(\d{4})/
+      );
+
+      if (!match) return 0;
+
+      const [, hh, mm, ss = '0', dd, mo, yyyy] = match;
+
+      return new Date(
+        Number(yyyy),
+        Number(mo) - 1,
+        Number(dd),
+        Number(hh),
+        Number(mm),
+        Number(ss)
+      ).getTime();
+    }
+
+    // BỔ SUNG: Sắp xếp giao dịch mới nhất lên đầu ở tất cả tài khoản.
+    function sortAllTransactionsByDateTime() {
+      Object.keys(store.txByBank).forEach(bankId => {
+        store.txByBank[bankId].sort((a, b) => {
+          return getTxTimestamp(b.time) - getTxTimestamp(a.time);
+        });
+      });
+    }
+
     function render() {
+      // BỔ SUNG: Sắp xếp trước khi hiển thị danh sách.
+      sortAllTransactionsByDateTime();
+
       renderTabs();
       const bank = getBank(activeBankId);
       const wallet = store.wallets[bank.walletId] || { in: 0, out: 0 };
